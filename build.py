@@ -49,6 +49,7 @@ NAV = [
 FOOTER_NAV = [
     ("/quantum/", "Post-quantum"),
     ("/yugen/", "Yugen"),
+    ("/yugen/research/", "Yugen research"),
     ("/yellowback/", "Yellowback"),
     ("/yellowback/audits/", "Audits"),
     ("/yellowback/history/", "History"),
