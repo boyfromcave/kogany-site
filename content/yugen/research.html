@@ -1,0 +1,127 @@
+<!--
+title: Yugen: research and acknowledgments
+description: The papers, standards and software Yugen is built on, with full citations, and which parts of Yugen are published, adapted or original work of the Ycash developers.
+-->
+<div class="container">
+  <header class="page-head">
+    <p class="eyebrow">Yugen · applied cryptography</p>
+    <h1>Research and acknowledgments</h1>
+    <p class="lede">Yugen stands on decades of published cryptography. This page lists the papers, standards and software its design uses, says what each one is used for, and marks every part of Yugen as published, adapted or original.</p>
+  </header>
+  <div class="column prose section-end">
+    <div class="notice"><p><strong>How to read the labels.</strong> <span class="tag">Published</span> means taken as it is from the cited source. <span class="tag pend">Adapted</span> means built on the cited source, with a change we state. <span class="tag gold">Original</span> means devised by the Ycash developers in 2026; "as far as checked" means we looked for prior publication and did not find it, which does not rule it out. None of Yugen's original work has had an outside review yet. Yugen is a proposal, not adopted by the Ycash Foundation, and not audited.</p></div>
+
+    <h2 id="thanks">Acknowledgments</h2>
+    <p>Yugen would not exist without other people's work. We thank:</p>
+    <ul>
+      <li><strong>The Zcash developers.</strong> Ycash began as a fork of Zcash, and the idea of a shielded pool with notes, nullifiers and a turnstile that every node checks comes from their Sapling design.</li>
+      <li><strong>NIST and the teams of its post-quantum standardization process</strong>, in particular the designers of Falcon, of SPHINCS+ (now SLH-DSA) and of CRYSTALS-Kyber (now ML-KEM). Yugen's keys and encryption use their schemes.</li>
+      <li><strong>The leanVM developers</strong> (<a href="https://github.com/leanEthereum/leanMultisig">leanEthereum/leanMultisig</a>) and <strong>the Plonky3 contributors</strong> (<a href="https://github.com/Plonky3/Plonky3">Plonky3</a>). System A is built on their code.</li>
+      <li><strong>The Binius64 developers at Irreducible</strong> (<a href="https://github.com/IrreducibleOSS/binius64">IrreducibleOSS/binius64</a>). System B is built on their code and their specification.</li>
+      <li><strong>Thomas Pornin</strong>, for the <code>fn-dsa</code> Rust implementation of Falcon that Yugen's Falcon code is vendored from, and <strong>the PQClean project</strong>, whose Falcon code serves as an independent check.</li>
+      <li><strong>The BLAKE3 designers</strong> (Jack O'Connor, Jean-Philippe Aumasson, Samuel Neves, Zooko Wilcox-O'Hearn), whose hash function System B uses for its Merkle trees.</li>
+      <li><strong>Every author listed below.</strong> Their results are what make Yugen's claims checkable.</li>
+    </ul>
+    <p>Each of these projects keeps its own licence, and none of them has reviewed or endorsed Yugen.</p>
+
+    <h2 id="labels">What Yugen takes, adapts and adds</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Part of Yugen</th><th>Label</th><th>Built on</th></tr></thead>
+      <tbody>
+        <tr><td>Falcon-512 as the spend signature (round-3 Falcon, padded encoding)</td><td><span class="tag">Published</span></td><td>The Falcon scheme as submitted to NIST; code from <code>fn-dsa</code> and PQClean [FNDSA], [PQC-FAL]. FIPS 206 (FN-DSA) is not yet published (<a href="#standards">below</a>).</td></tr>
+        <tr><td>Falcon keys derived from the wallet seed, deterministic signing, integer-only code on every platform</td><td><span class="tag pend">Adapted</span></td><td><code>fn-dsa</code> 0.3.0 [FNDSA]: its emulated floating-point mode is forced on every target, and the seed-to-key derivations are ours (original as far as checked).</td></tr>
+        <tr><td>Checking the Falcon signature inside the proof, so the public key is never published</td><td><span class="tag gold">Original</span></td><td>As far as checked. Message recovery for Falcon [GLS26] was studied and not adopted: it saves no bytes when the signature is hidden inside a proof.</td></tr>
+        <tr><td>ML-KEM-1024 to encrypt payment details for the receiver</td><td><span class="tag">Published</span></td><td>FIPS 203 [FIPS203]. Its anonymity (a ciphertext does not reveal whose key it was made for) rests on [MX23] and [GMP22].</td></tr>
+        <tr><td>Hybrid transport key (X25519 + ML-KEM-1024) between wallets and hosts</td><td><span class="tag pend">Adapted</span></td><td>The general form of hybrid key exchange is well known; the choice and byte layout are ours.</td></tr>
+        <tr><td>Two independent proof systems, both required</td><td><span class="tag pend">Adapted</span></td><td>System A on leanVM [leanMultisig] with Plonky3 [Plonky3]; System B on Binius64 [Binius64], [Blueprint]. Using two and requiring both is our design choice; the systems themselves are published code.</td></tr>
+        <tr><td>Zero knowledge (proofs that hide the payment) in both systems</td><td><span class="tag pend">Adapted</span></td><td>Masked sumcheck after [XZZPS19] (System A) and the binary-field commitment of [Dia25] (System B), salted Merkle leaves after [BCS16]; [CFW26], [HK25] and [CFS17] as related constructions. Several new lemmas on the masks are ours.</td></tr>
+        <tr><td>Turning interactive proofs into published proofs with salts (the "spBCS" transform)</td><td><span class="tag pend">Adapted</span></td><td>[SG26] Protocol 6.5 and Theorem 6.6; the byte-level encoding for both systems is ours.</td></tr>
+        <tr><td>Soundness accounting for a whole tree of proofs, and the security level of each goal</td><td><span class="tag gold">Original</span></td><td>As far as checked. It rests on [BCIKS20], [ACFY24], [DKT26], [CWYZ26], [DP24], [Hab-LDR], [CMS19], [BCS16], [BGKTTZ23], [AF21], [ethSTARK], [CY-book], [LFKN92], [GKR15] and NIST's categories [CFP], with the 48-byte digests following [FIPS204] Appendix D.1.</td></tr>
+        <tr><td>BLAKE3 as System B's Merkle hash, and how its leaves and nodes are framed</td><td><span class="tag pend">Adapted</span></td><td>[B3], [B3-ID]; its safety margin was judged from [TMC], [B2], [GKNWW14], [EFK15].</td></tr>
+        <tr><td>Bundles: many payments under two recursive proofs</td><td><span class="tag pend">Adapted</span></td><td>Recursive proof composition is published and is provided by both frameworks; the bundle format, its node rules and its fees are ours.</td></tr>
+        <tr><td>Provers paid per proof by consensus, from a pot of at most 60% of a bundle's fees, in the coinbase</td><td><span class="tag gold">Original</span></td><td>Yugen specification 0.5.0 and 0.5.1.</td></tr>
+        <tr><td>Bundler first, the leaf as a stated fallback, and the 16 MB leaf cap in the mempool</td><td><span class="tag gold">Original</span></td><td>Design record of 2 December 2026, shipped in beta6.</td></tr>
+        <tr><td>Turnstile and supply check that count the Yugen pool</td><td><span class="tag pend">Adapted</span></td><td>From the turnstile Sapling uses and the ZIP 209 supply check, extended to the Yugen pool.</td></tr>
+        <tr><td>Private retrieval of incoming payments with a two-server distributed point function</td><td><span class="tag pend">Adapted</span></td><td>The function secret sharing of [BGI16], at 256-bit seeds with a named generator (ours). Fuzzy message detection [BLMG21] was rejected because its security rests on discrete logarithms, which a quantum computer breaks; oblivious message retrieval [LT21] was deferred.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="standards">Standards</h2>
+    <p>Status as shown on NIST's <a href="https://csrc.nist.gov/projects/post-quantum-cryptography">post-quantum cryptography page</a>, read on 5 December 2026 (page updated 4 December 2026): FIPS 203, 204 and 205 are final standards, released in August 2024. Falcon was selected for standardization and the page says "that process is underway". No FIPS 206 appears there, so we do not call Falcon a standard.</p>
+    <ol class="refs">
+      <li id="ref-FIPS203"><b>[FIPS203]</b> National Institute of Standards and Technology. <i>Module-Lattice-Based Key-Encapsulation Mechanism Standard</i>. FIPS 203, August 2024. <a href="https://csrc.nist.gov/pubs/fips/203/final">csrc.nist.gov/pubs/fips/203/final</a>. <span class="muted">Used for: encrypting payment details (ML-KEM-1024).</span></li>
+      <li id="ref-FIPS204"><b>[FIPS204]</b> National Institute of Standards and Technology. <i>Module-Lattice-Based Digital Signature Standard</i>. FIPS 204, 13 August 2024. <a href="https://csrc.nist.gov/pubs/fips/204/final">csrc.nist.gov/pubs/fips/204/final</a>. <span class="muted">Used for: Appendix D.1, why a 384-bit SHAKE256 output is a category-4 collision target.</span></li>
+      <li id="ref-FIPS205"><b>[FIPS205]</b> National Institute of Standards and Technology. <i>Stateless Hash-Based Digital Signature Standard</i>. FIPS 205, 13 August 2024. <a href="https://csrc.nist.gov/pubs/fips/205/final">csrc.nist.gov/pubs/fips/205/final</a>. <span class="muted">Used for: the security categories of hash-based parameter sets; SLH-DSA itself is used by the vault upgrade's transparent addresses, not inside Yugen.</span></li>
+      <li id="ref-FIPS202"><b>[FIPS202]</b> National Institute of Standards and Technology. <i>SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions</i>. FIPS 202, August 2015. <a href="https://csrc.nist.gov/pubs/fips/202/final">csrc.nist.gov/pubs/fips/202/final</a>. <span class="muted">Used for: SHAKE256, the hash behind Yugen's commitments, nullifiers and note tree.</span></li>
+      <li id="ref-CFP"><b>[CFP]</b> National Institute of Standards and Technology. <i>Submission Requirements and Evaluation Criteria for the Post-Quantum Cryptography Standardization Process</i>. Call for proposals, December 2016. <a href="https://csrc.nist.gov/CSRC/media/Projects/Post-Quantum-Cryptography/documents/call-for-proposals-final-dec-2016.pdf">csrc.nist.gov</a>. <span class="muted">Used for: §4.A.5, the five security strength categories, which Yugen's security profile is stated in.</span></li>
+      <li id="ref-COSE-FN"><b>[COSE-FN]</b> M. Prorock, O. Steele, H. Tschofenig. <i>FN-DSA for JOSE and COSE</i>. IETF Internet-Draft draft-ietf-cose-falcon-05, 1 November 2026. <a href="https://datatracker.ietf.org/doc/draft-ietf-cose-falcon/">datatracker.ietf.org</a>. <span class="muted">Used for: Falcon key and signature sizes (666-byte signature, 897-byte public key).</span></li>
+    </ol>
+
+    <h2 id="proofs">Papers: proof systems and their soundness</h2>
+    <ol class="refs">
+      <li id="ref-LFKN92"><b>[LFKN92]</b> Carsten Lund, Lance Fortnow, Howard Karloff, Noam Nisan. Algebraic Methods for Interactive Proof Systems. <i>Journal of the ACM</i> 39(4):859–868, 1992. <a href="https://doi.org/10.1145/146585.146605">doi:10.1145/146585.146605</a>. <span class="muted">The sumcheck protocol; Lemma 4 bounds each step of every sumcheck analysis.</span></li>
+      <li id="ref-GKR15"><b>[GKR15]</b> Shafi Goldwasser, Yael Tauman Kalai, Guy N. Rothblum. Delegating Computation: Interactive Proofs for Muggles. <i>Journal of the ACM</i> 62(4), Article 27, 2015. <a href="https://doi.org/10.1145/2699436">doi:10.1145/2699436</a>. <span class="muted">Sumcheck over any finite field and its soundness (Lemma 2.5).</span></li>
+      <li id="ref-BCS16"><b>[BCS16]</b> Eli Ben-Sasson, Alessandro Chiesa, Nicholas Spooner. Interactive Oracle Proofs. TCC 2016; Cryptology ePrint Archive, Paper 2016/116. <a href="https://eprint.iacr.org/2016/116">eprint.iacr.org/2016/116</a>. <span class="muted">Compiling interactive proofs with Merkle trees and a random oracle (Theorem 7.1); salted leaves for privacy (§3.2).</span></li>
+      <li id="ref-CMS19"><b>[CMS19]</b> Alessandro Chiesa, Peter Manohar, Nicholas Spooner. Succinct Arguments in the Quantum Random Oracle Model. Cryptology ePrint Archive, Paper 2019/834. <a href="https://eprint.iacr.org/2019/834">eprint.iacr.org/2019/834</a>. <span class="muted">Soundness of the compiled proofs against quantum attackers.</span></li>
+      <li id="ref-BCIKS20"><b>[BCIKS20]</b> Eli Ben-Sasson, Dan Carmon, Yuval Ishai, Swastik Kopparty, Shubhangi Saraf. Proximity Gaps for Reed–Solomon Codes. Cryptology ePrint Archive, Paper 2020/654. <a href="https://eprint.iacr.org/2020/654">eprint.iacr.org/2020/654</a>. <span class="muted">The proximity-gap theorems under both systems' soundness.</span></li>
+      <li id="ref-ethSTARK"><b>[ethSTARK]</b> Eli Ben-Sasson, Dan Brownstein, Dan Carmon, Lior Goldberg, David Levit, Dori Medini, Alon Shtaierman, Eylon Yogev. ethSTARK Documentation, Version 1.2. Cryptology ePrint Archive, Paper 2021/582. <a href="https://eprint.iacr.org/2021/582">eprint.iacr.org/2021/582</a>. <span class="muted">Soundness bounds of FRI-type protocols, read for comparison.</span></li>
+      <li id="ref-AF21"><b>[AF21]</b> Thomas Attema, Serge Fehr. Parallel Repetition of (k1, …, kμ)-Special-Sound Multi-Round Interactive Proofs. Cryptology ePrint Archive, Paper 2021/1259. <a href="https://eprint.iacr.org/2021/1259">eprint.iacr.org/2021/1259</a>. <span class="muted">Parallel repetition of multi-round proofs (Theorem 4), read for the analysis of running proofs side by side.</span></li>
+      <li id="ref-BGKTTZ23"><b>[BGKTTZ23]</b> Alexander R. Block, Albert Garreta, Jonathan Katz, Justin Thaler, Pratyush Ranjan Tiwari, Michał Zając. Fiat–Shamir Security of FRI and Related SNARKs. Cryptology ePrint Archive, Paper 2023/1071. <a href="https://eprint.iacr.org/2023/1071">eprint.iacr.org/2023/1071</a>. <span class="muted">Fiat–Shamir guarantees for hash-based proofs (Theorem 3.15) and the attack on parallel repetition (Appendix C).</span></li>
+      <li id="ref-DP24"><b>[DP24]</b> Benjamin E. Diamond, Jim Posen. Polylogarithmic Proofs for Multilinears over Binary Towers. Cryptology ePrint Archive, Paper 2024/504. <a href="https://eprint.iacr.org/2024/504">eprint.iacr.org/2024/504</a>. <span class="muted">Ring switching and the binary-field commitment System B is built on.</span></li>
+      <li id="ref-Hab-LDR"><b>[Hab-LDR]</b> Ulrich Haböck. Basefold in the List Decoding Regime. Cryptology ePrint Archive, Paper 2024/1571. <a href="https://eprint.iacr.org/2024/1571">eprint.iacr.org/2024/1571</a>. <span class="muted">Round-by-round soundness of Basefold-type commitments, for System B's rows.</span></li>
+      <li id="ref-ACFY24"><b>[ACFY24]</b> Gal Arnon, Alessandro Chiesa, Giacomo Fenzi, Eylon Yogev. WHIR: Reed–Solomon Proximity Testing with Super-Fast Verification. Cryptology ePrint Archive, Paper 2024/1586. <a href="https://eprint.iacr.org/2024/1586">eprint.iacr.org/2024/1586</a>. <span class="muted">The proximity test System A uses.</span></li>
+      <li id="ref-DKT26"><b>[DKT26]</b> Quang Dao, Scott Duke Kominers, Justin Thaler. Reed-Solomon Codes Beyond Johnson: Efficient Decoding and Smaller Cryptographic Proofs. Cryptology ePrint Archive, Paper 2026/2056. <a href="https://eprint.iacr.org/2026/2056">eprint.iacr.org/2026/2056</a>. <span class="muted">List-decoding bounds behind System B's smaller parameter rows.</span></li>
+      <li id="ref-CWYZ26"><b>[CWYZ26]</b> Alessandro Chiesa, Guy Weissenberg, Eylon Yogev, Kai Zhe Zheng. Affine Combiners for Reed-Solomon Proximity Gaps. Cryptology ePrint Archive, Paper 2026/2863. <a href="https://eprint.iacr.org/2026/2863">eprint.iacr.org/2026/2863</a>. <span class="muted">Theorem 5.2, behind the "true rate" rule for System A's query counts.</span></li>
+      <li id="ref-SG26"><b>[SG26]</b> Chad Sharp, Paul Grubbs. Faster and Smaller Anonymous Credentials from Standardized Signatures. Cryptology ePrint Archive, Paper 2026/2615. <a href="https://eprint.iacr.org/2026/2615">eprint.iacr.org/2026/2615</a>. <span class="muted">The salted compilation (Protocol 6.5) and its knowledge-soundness and everlasting zero-knowledge theorem (Theorem 6.6).</span></li>
+      <li id="ref-CY-book"><b>[CY-book]</b> Alessandro Chiesa, Eylon Yogev. <i>Building Cryptographic Proofs from Hash Functions</i>. Version 1.2, 2026. <a href="https://snargsbook.org">snargsbook.org</a>. <span class="muted">Bounds for hash-based proofs (Theorems 25.2.1, 26.2.1, 31.2.1).</span></li>
+      <li id="ref-Spo20"><b>[Spo20]</b> Nicholas Spooner. <i>Succinct Non-Interactive Arguments for Arithmetic Circuits</i>. PhD thesis, UC Berkeley, Technical Report UCB/EECS-2020-182, 2020. <span class="muted">The constant of the lifting lemma (§5.10).</span></li>
+    </ol>
+
+    <h2 id="zk">Papers: zero knowledge</h2>
+    <ol class="refs">
+      <li id="ref-XZZPS19"><b>[XZZPS19]</b> Tiancheng Xie, Jiaheng Zhang, Yupeng Zhang, Charalampos Papamanthou, Dawn Song. Libra: Succinct Zero-Knowledge Proofs with Optimal Prover Computation. Cryptology ePrint Archive, Paper 2019/317. <a href="https://eprint.iacr.org/2019/317">eprint.iacr.org/2019/317</a>. <span class="muted">The zero-knowledge sumcheck mask (§4.1), adapted in System A.</span></li>
+      <li id="ref-CFS17"><b>[CFS17]</b> Alessandro Chiesa, Michael A. Forbes, Nicholas Spooner. A Zero Knowledge Sumcheck and its Applications. Cryptology ePrint Archive, Paper 2017/305. <a href="https://eprint.iacr.org/2017/305">eprint.iacr.org/2017/305</a>. <span class="muted">Zero-knowledge sumcheck (§2.3).</span></li>
+      <li id="ref-HK25"><b>[HK25]</b> Ulrich Haböck, Al Kindi. A note on adding zero-knowledge to STARK. Cryptology ePrint Archive, Paper 2024/1037. <a href="https://eprint.iacr.org/2024/1037">eprint.iacr.org/2024/1037</a>. <span class="muted">Masking for STARK-type proofs, read as related work.</span></li>
+      <li id="ref-Dia25"><b>[Dia25]</b> Benjamin E. Diamond. Zero-Knowledge Polynomial Commitment in Binary Fields. Cryptology ePrint Archive, Paper 2025/1015. <a href="https://eprint.iacr.org/2025/1015">eprint.iacr.org/2025/1015</a>. <span class="muted">The hiding commitment of System B (Construction 4.1, Lemma 4.4).</span></li>
+      <li id="ref-CFW26"><b>[CFW26]</b> Alessandro Chiesa, Giacomo Fenzi, Guy Weissenberg. Zero-Knowledge IOPPs for Constrained Interleaved Codes. Cryptology ePrint Archive, Paper 2026/391. <a href="https://eprint.iacr.org/2026/391">eprint.iacr.org/2026/391</a>. <span class="muted">Zero-knowledge encodings (Lemma 3.29) and unsalted leaves (Lemma B.2), used in System B.</span></li>
+    </ol>
+
+    <h2 id="privacy">Papers: encryption and receiving payments</h2>
+    <ol class="refs">
+      <li id="ref-MX23"><b>[MX23]</b> Varun Maram, Keita Xagawa. Post-Quantum Anonymity of Kyber. PKC 2023; Cryptology ePrint Archive, Paper 2022/1696. <a href="https://eprint.iacr.org/2022/1696">eprint.iacr.org/2022/1696</a>. <span class="muted">Anonymity of Kyber's key encapsulation against quantum attackers (Theorem 2, Corollaries 1 and 2).</span></li>
+      <li id="ref-GMP22"><b>[GMP22]</b> Paul Grubbs, Varun Maram, Kenneth G. Paterson. Anonymous, Robust Post-Quantum Public Key Encryption. Eurocrypt 2022; Cryptology ePrint Archive, Paper 2021/708. <a href="https://eprint.iacr.org/2021/708">eprint.iacr.org/2021/708</a>. <span class="muted">Robustness of KEM-DEM encryption (Theorem 2) and the anonymity question for Kyber (§5.4).</span></li>
+      <li id="ref-BGI16"><b>[BGI16]</b> Elette Boyle, Niv Gilboa, Yuval Ishai. Function Secret Sharing: Improvements and Extensions. ACM CCS 2016. <span class="muted">The distributed point function behind private retrieval of incoming payments. Cited by the Yugen specification; not in our reference folder.</span></li>
+      <li id="ref-BLMG21"><b>[BLMG21]</b> Gabrielle Beck, Julia Len, Ian Miers, Matthew Green. Fuzzy Message Detection. Cryptology ePrint Archive, Paper 2021/089. <a href="https://eprint.iacr.org/2021/089">eprint.iacr.org/2021/089</a>. <span class="muted">Considered and rejected: its security rests on discrete-logarithm assumptions that a quantum computer breaks.</span></li>
+      <li id="ref-LT21"><b>[LT21]</b> Zeyu Liu, Eran Tromer. Oblivious Message Retrieval. Cryptology ePrint Archive, Paper 2021/1256. <a href="https://eprint.iacr.org/2021/1256">eprint.iacr.org/2021/1256</a>. <span class="muted">Considered and deferred: it can be added later with no change to the proofs.</span></li>
+    </ol>
+
+    <h2 id="hashes">Papers: hash functions and signatures</h2>
+    <ol class="refs">
+      <li id="ref-B3"><b>[B3]</b> Jack O'Connor, Jean-Philippe Aumasson, Samuel Neves, Zooko Wilcox-O'Hearn. <i>BLAKE3: one function, fast everywhere</i>. Specification, version of 2 November 2021. <a href="https://github.com/BLAKE3-team/BLAKE3-specs">github.com/BLAKE3-team/BLAKE3-specs</a>. <span class="muted">System B's Merkle hash.</span></li>
+      <li id="ref-B3-ID"><b>[B3-ID]</b> J-P. Aumasson (Ed.), S. Neves, J. O'Connor, Z. Wilcox. <i>The BLAKE3 Hashing Framework</i>. IETF Internet-Draft draft-aumasson-blake3-00, July 2024. <a href="https://datatracker.ietf.org/doc/draft-aumasson-blake3/">datatracker.ietf.org</a>.</li>
+      <li id="ref-TMC"><b>[TMC]</b> Jean-Philippe Aumasson. Too Much Crypto. Real World Crypto 2020; Cryptology ePrint Archive, Paper 2019/1492. <a href="https://eprint.iacr.org/2019/1492">eprint.iacr.org/2019/1492</a>. <span class="muted">The reasoning behind BLAKE3's round count and 128-bit target.</span></li>
+      <li id="ref-B2"><b>[B2]</b> Jean-Philippe Aumasson, Samuel Neves, Zooko Wilcox-O'Hearn, Christian Winnerlein. BLAKE2: simpler, smaller, fast as MD5. ACNS 2013, LNCS 7954, pp. 119–135; Cryptology ePrint Archive, Paper 2013/322. <a href="https://eprint.iacr.org/2013/322">eprint.iacr.org/2013/322</a>.</li>
+      <li id="ref-GKNWW14"><b>[GKNWW14]</b> Jian Guo, Pierre Karpman, Ivica Nikolić, Lei Wang, Shuang Wu. Analysis of BLAKE2. CT-RSA 2014, LNCS 8366, pp. 402–423; Cryptology ePrint Archive, Paper 2013/467. <a href="https://eprint.iacr.org/2013/467">eprint.iacr.org/2013/467</a>. <span class="muted">Attacks on reduced-round BLAKE2, for BLAKE3's safety margin.</span></li>
+      <li id="ref-EFK15"><b>[EFK15]</b> Thomas Espitau, Pierre-Alain Fouque, Pierre Karpman. Higher-Order Differential Meet-in-the-Middle Preimage Attacks on SHA-1 and BLAKE. CRYPTO 2015, LNCS 9215, pp. 683–701; Cryptology ePrint Archive, Paper 2015/515. <a href="https://eprint.iacr.org/2015/515">eprint.iacr.org/2015/515</a>.</li>
+      <li id="ref-GLS26"><b>[GLS26]</b> F. Günther, V. Lyubashevsky, R. Schmidt. FALCON with message recovery, a specification. Cryptology ePrint Archive, Paper 2026/420. <a href="https://eprint.iacr.org/2026/420">eprint.iacr.org/2026/420</a>. <span class="muted">Studied and not adopted (see the table above).</span></li>
+    </ol>
+
+    <h2 id="software">Software</h2>
+    <ol class="refs">
+      <li id="ref-leanMultisig"><b>[leanMultisig]</b> leanEthereum. leanMultisig (leanVM), commit <code>84780fb4</code>. <a href="https://github.com/leanEthereum/leanMultisig">github.com/leanEthereum/leanMultisig</a>. MIT or Apache-2.0. <span class="muted">System A.</span></li>
+      <li id="ref-Plonky3"><b>[Plonky3]</b> The Plonky3 contributors. Plonky3, commit <code>fe5e46d7</code>. <a href="https://github.com/Plonky3/Plonky3">github.com/Plonky3/Plonky3</a>. <span class="muted">Building blocks of System A.</span></li>
+      <li id="ref-Binius64"><b>[Binius64]</b> Irreducible. Binius64, commit <code>e0eca3f6</code>. <a href="https://github.com/IrreducibleOSS/binius64">github.com/IrreducibleOSS/binius64</a>. MIT or Apache-2.0. <span class="muted">System B.</span></li>
+      <li id="ref-Blueprint"><b>[Blueprint]</b> The Binius64 developers (Irreducible). The Binius64 specification ("Blueprint"), version of 16 November 2026. <span class="muted">System B's protocol and its zero-knowledge wrapper.</span></li>
+      <li id="ref-FNDSA"><b>[FNDSA]</b> Thomas Pornin. <code>fn-dsa</code> 0.3.0 (Rust crates <code>fn-dsa-comm</code>, <code>fn-dsa-kgen</code>, <code>fn-dsa-sign</code>, <code>fn-dsa-vrfy</code>). <a href="https://crates.io/crates/fn-dsa">crates.io/crates/fn-dsa</a>. Unlicense. <span class="muted">Falcon key generation, signing and verification.</span></li>
+      <li id="ref-PQC-FAL"><b>[PQC-FAL]</b> PQClean. <code>falcon-padded-512</code>. <a href="https://github.com/PQClean/PQClean">github.com/PQClean/PQClean</a>. <span class="muted">An independent Falcon verifier for cross-checks.</span></li>
+    </ol>
+
+    <h2 id="gaps">What is not claimed</h2>
+    <ul>
+      <li>Some sources were read only in part, and a few are cited through another document; Yugen's design records say which, entry by entry.</li>
+      <li>Venues are given only where a paper or a citing paper states them; otherwise the ePrint entry is cited.</li>
+      <li>None of Yugen's original results has been peer-reviewed or audited by an outside party.</li>
+    </ul>
+    <p>See also: <a href="/yugen/">how Yugen works</a> · <a href="/yugen/compare/">how Yugen's design differs</a>.</p>
+  </div>
+</div>

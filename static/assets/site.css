@@ -545,3 +545,7 @@ html[data-js] .dl-nojs { display: none; }
 .yugen-callout h2 { margin: .35rem 0 .5rem; font-size: 1.35rem; }
 .yugen-callout .actions { margin-top: 1.2rem; }
 /* ===== diagrams — end ===== */
+.refs { list-style: none; padding-left: 0; }
+.refs li { margin: .9rem 0; overflow-wrap: anywhere; }
+.refs li .muted { display: block; font-size: .9rem; margin-top: .15rem; }
+.refs li:target { background: var(--accent-wash); }
