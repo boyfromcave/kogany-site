@@ -551,3 +551,4 @@ html[data-js] .dl-nojs { display: none; }
 .refs li { margin: .9rem 0; overflow-wrap: anywhere; }
 .refs li .muted { display: block; font-size: .9rem; margin-top: .15rem; }
 .refs li:target { background: var(--accent-wash); }
+td .plain { display: block; margin-top: .3rem; font-family: var(--font-serif); font-size: .9rem; color: var(--text-muted); letter-spacing: 0; text-transform: none; }

@@ -6,22 +6,23 @@ description: A factual comparison of Yugen with Zcash's Tachyon proposal and the
   <header class="page-head">
     <p class="eyebrow">Yugen · comparison</p>
     <h1>How Yugen's design differs</h1>
-    <p class="lede">Other teams are working on related problems. Here is how Yugen compares with two of them, Zcash's Tachyon proposal and the Bonsai signature scheme: where the designs differ, and where theirs have the advantage.</p>
+    <p class="lede">Several teams are preparing private money for a future with quantum computers. Here is how Yugen compares with two of those efforts, Zcash's Tachyon proposal and the Bonsai signature scheme: where the designs differ, and where theirs have the advantage.</p>
   </header>
   <div class="column prose section-end">
-    <div class="notice"><p><strong>How this page was written.</strong> Every statement about another project cites that project's own page or code, read on 5 December 2026. Designs change: check the sources for the current state. Different goals lead to different choices, and nothing here questions anyone's good faith. Yugen itself is a proposal that runs on the fast testnet only, and it is not audited.</p></div>
+    <div class="notice"><p><strong>How this page was written.</strong> Every statement about another project cites that project's own page or code, read on 5 December 2026. Designs change: check the sources for the current state. Different goals lead to different choices, and we have learned from both projects. Yugen itself is a proposal that runs on the fast testnet only, and it is not audited.</p></div>
 
     <h2 id="why">Why quantum computers matter for private money</h2>
-    <p>Most cryptography in use today, including the elliptic curves behind Bitcoin, Zcash's shielded pools and Sapling, rests on one kind of hard maths problem (the discrete logarithm). Ordinary computers cannot solve it in any useful time. A large quantum computer running Shor's algorithm could. None exists today. But a blockchain keeps every transaction forever, so an attacker can <strong>record now and break later</strong>: copy the chain today and work on it once such a machine exists. This is often called "harvest now, decrypt later".</p>
-    <p>For a shielded pool there are two different dangers:</p>
+    <p>Today's shielded pools are safe. Sapling, the shielded pool Ycash uses today, rests on <strong>elliptic curves</strong>: maths in which it is easy to go forwards (add a point to itself many times) and, for ordinary computers, practically impossible to go back (work out how many times it was added). Experts call the backwards problem the <em>discrete logarithm</em>.</p>
+    <p>A large quantum computer running Shor's algorithm could solve the discrete logarithm. No such machine exists, and nobody knows when one will. But a blockchain keeps every transaction forever, so an attacker could <strong>record now and break later</strong>: copy the chain today and work on it if such a machine is ever built. This is often called "harvest now, decrypt later". There are two separate questions for a shielded pool:</p>
     <ul>
-      <li><strong>Privacy:</strong> if the encryption that hides payments can be broken later, old payments can be read later, even though they were safe when they were made.</li>
-      <li><strong>Money:</strong> if the signatures or proofs can be forged, an attacker can spend coins that are not theirs, or create coins inside the pool that were never paid in.</li>
+      <li><strong>Privacy</strong> (experts say <em>quantum-private</em>): could old payments be read later? This has to be protected <em>before</em> a quantum computer exists, because recorded data cannot be taken back.</li>
+      <li><strong>Money</strong> (experts say <em>quantum-sound</em>): could someone forge a spend, or create coins inside the pool that were never paid in? This only has to hold at the moment of spending, so it can in principle be upgraded later, before such a machine arrives.</li>
     </ul>
+    <p>Yugen is a step towards that future. It moves all three parts of a shielded payment, the signature, the proof and the encryption, to schemes with no known fast quantum attack, so that it is ready from the first block instead of needing a later upgrade.</p>
     <figure class="dgm">
-      <svg viewBox="0 0 520 452" role="img" aria-labelledby="dq-t dq-d">
+      <svg viewBox="0 0 520 512" role="img" aria-labelledby="dq-t dq-d">
         <title id="dq-t">Record now, break later</title>
-        <desc id="dq-d">Today a payment is recorded on the chain and everyone keeps a copy forever. Years later a large quantum computer running Shor's algorithm can find elliptic-curve secret keys from public data. In a pool built on elliptic curves, Sapling for example, spend signatures become forgeable, proofs become forgeable so fake coins could be made, and encrypted payment details become readable for known addresses. In Yugen, the signature is Falcon-512 (lattices), the proofs are built from hash functions, and the encryption is ML-KEM-1024 (lattices): none has a known fast quantum attack.</desc>
+        <desc id="dq-d">Today a payment is recorded on the chain and everyone keeps a copy forever. If a large quantum computer is ever built, Shor's algorithm could find elliptic-curve secret keys from public data. In an elliptic-curve pool such as Sapling, which is sound today, that would mean: anyone who learns a spend key ak, for example from a viewing key, could spend; proofs could be forged, with only the turnstile limiting fake coins; and payment details would be readable for known addresses. Yugen uses Falcon-512 signatures and ML-KEM-1024 encryption, which are lattice-based, and proofs built from hash functions: none has a known fast quantum attack.</desc>
         <defs>
           <marker id="dq-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
         </defs>
@@ -31,89 +32,99 @@ description: A factual comparison of Yugen with Zcash's Tachyon proposal and the
         <text class="ts" x="30" y="82">Everyone keeps a copy</text>
         <text class="ts" x="30" y="98">of the chain, forever.</text>
         <path class="ln" d="M232 62H284" marker-end="url(#dq-a)"/>
-        <text class="ts tc" x="258" y="52">years</text>
+        <text class="ts tc" x="258" y="52">later</text>
         <rect class="bx-pend" x="288" y="16" width="216" height="92" rx="8"/>
-        <text class="tm" x="302" y="38">LATER</text>
+        <text class="tm" x="302" y="38">IF ONE IS BUILT</text>
         <text class="tb" x="302" y="62">A quantum computer</text>
-        <text class="ts" x="302" y="82">Shor's algorithm finds</text>
-        <text class="ts" x="302" y="98">elliptic-curve secret keys.</text>
+        <text class="ts" x="302" y="82">Shor's algorithm could</text>
+        <text class="ts" x="302" y="98">find elliptic-curve keys.</text>
 
-        <text class="tm" x="16" y="146">A POOL BUILT ON ELLIPTIC CURVES (FOR EXAMPLE SAPLING)</text>
-        <rect class="bx-bad" x="16" y="158" width="156" height="78" rx="6"/>
-        <text class="tb" x="28" y="184">Signatures</text>
-        <text class="ts" x="28" y="204">forgeable: someone</text>
-        <text class="ts" x="28" y="222">else can spend</text>
-        <rect class="bx-bad" x="182" y="158" width="156" height="78" rx="6"/>
-        <text class="tb" x="194" y="184">Proofs</text>
-        <text class="ts" x="194" y="204">forgeable: fake</text>
-        <text class="ts" x="194" y="222">coins in the pool</text>
-        <rect class="bx-bad" x="348" y="158" width="156" height="78" rx="6"/>
-        <text class="tb" x="360" y="184">Encryption</text>
-        <text class="ts" x="360" y="204">readable for</text>
-        <text class="ts" x="360" y="222">known addresses</text>
+        <text class="tm" x="16" y="140">THEN, IN AN ELLIPTIC-CURVE POOL</text>
+        <text class="tm" x="16" y="158">(E.G. SAPLING, SOUND TODAY)</text>
+        <rect class="bx-pend" x="16" y="168" width="156" height="114" rx="6"/>
+        <text class="tb" x="28" y="194">Spend keys</text>
+        <text class="ts" x="28" y="214">whoever learns</text>
+        <text class="ts" x="28" y="232">key ak (say, from</text>
+        <text class="ts" x="28" y="250">a viewing key)</text>
+        <text class="ts" x="28" y="268">could spend</text>
+        <rect class="bx-pend" x="182" y="168" width="156" height="114" rx="6"/>
+        <text class="tb" x="194" y="194">Proofs</text>
+        <text class="ts" x="194" y="214">could be forged;</text>
+        <text class="ts" x="194" y="232">only the turnstile</text>
+        <text class="ts" x="194" y="250">limits fake coins</text>
+        <rect class="bx-pend" x="348" y="168" width="156" height="114" rx="6"/>
+        <text class="tb" x="360" y="194">Encryption</text>
+        <text class="ts" x="360" y="214">payment details</text>
+        <text class="ts" x="360" y="232">readable for</text>
+        <text class="ts" x="360" y="250">known addresses</text>
 
-        <text class="tm" x="16" y="278">YUGEN</text>
-        <rect class="bx-ok" x="16" y="290" width="156" height="78" rx="6"/>
-        <text class="tb" x="28" y="316">Falcon-512</text>
-        <text class="ts" x="28" y="336">lattice signature,</text>
-        <text class="ts" x="28" y="354">inside the proof</text>
-        <rect class="bx-ok" x="182" y="290" width="156" height="78" rx="6"/>
-        <text class="tb" x="194" y="316">Two proofs</text>
-        <text class="ts" x="194" y="336">built from hash</text>
-        <text class="ts" x="194" y="354">functions</text>
-        <rect class="bx-ok" x="348" y="290" width="156" height="78" rx="6"/>
-        <text class="tb" x="360" y="316">ML-KEM-1024</text>
-        <text class="ts" x="360" y="336">lattice encryption</text>
-        <text class="ts" x="360" y="354">(FIPS 203)</text>
-        <text class="ts" x="16" y="400">No known fast quantum attack on any of the three.</text>
-        <text class="ts" x="16" y="420">"No known attack" is not a proof: that is why Yugen</text>
-        <text class="ts" x="16" y="440">uses two proof systems and caps the pool.</text>
+        <text class="tm" x="16" y="322">YUGEN, READY FOR THAT FUTURE</text>
+        <rect class="bx-ok" x="16" y="334" width="156" height="96" rx="6"/>
+        <text class="tb" x="28" y="360">Falcon-512</text>
+        <text class="ts" x="28" y="380">lattice signature,</text>
+        <text class="ts" x="28" y="398">checked inside</text>
+        <text class="ts" x="28" y="416">the proof</text>
+        <rect class="bx-ok" x="182" y="334" width="156" height="96" rx="6"/>
+        <text class="tb" x="194" y="360">Two proofs</text>
+        <text class="ts" x="194" y="380">built from hash</text>
+        <text class="ts" x="194" y="398">functions</text>
+        <rect class="bx-ok" x="348" y="334" width="156" height="96" rx="6"/>
+        <text class="tb" x="360" y="360">ML-KEM-1024</text>
+        <text class="ts" x="360" y="380">lattice encryption</text>
+        <text class="ts" x="360" y="398">(FIPS 203)</text>
+        <text class="ts" x="16" y="462">No known fast quantum attack on any of the three.</text>
+        <text class="ts" x="16" y="482">"No known attack" is not a proof: that is why Yugen</text>
+        <text class="ts" x="16" y="502">uses two proof systems and caps the pool.</text>
       </svg>
-      <figcaption>The Sapling row follows the Yugen plan's analysis of Sapling: Groth16 proofs, RedJubjub signatures and Jubjub key exchange all rest on elliptic curves. Amounts and nullifiers in Sapling would still hold.</figcaption>
+      <figcaption>Sapling is sound today; the middle row applies only if a large quantum computer is ever built. It follows the Yugen plan's analysis of Sapling (Groth16 proofs, RedJubjub signatures and Jubjub key exchange rest on elliptic curves; amounts and nullifiers would still hold). A <em>lattice</em> scheme rests on puzzles about points on a grid in many dimensions; a <em>hash function</em> is a one-way scrambler, easy to compute and practically impossible to reverse. Neither is known to fall to a quantum computer.</figcaption>
     </figure>
 
     <h2 id="table">Side by side</h2>
+    <p>The table keeps the experts' terms; the sections below explain them.</p>
     <div class="table-wrap"><table>
       <thead><tr><th></th><th>Yugen</th><th>Tachyon (Zcash)</th><th>Bonsai</th></tr></thead>
       <tbody>
         <tr><td>What it is</td><td>A new shielded pool for Ycash, beside Sapling</td><td>A proposed shielded protocol for Zcash</td><td>A hash-based signature scheme for Zcash transparent outputs</td></tr>
         <tr><td>Spend signature</td><td>Falcon-512 (lattices), checked inside the proof</td><td>RedPallas (elliptic curve Pallas)</td><td>A SPHINCS+ variant (hash functions), 160-bit target</td></tr>
         <tr><td>Proofs</td><td>Two systems, both required: leanVM and Binius64, built from hash functions</td><td>One: Ragu, "a modified version of the ECDLP-based recursive SNARK construction from Halo"</td><td>None: signatures only</td></tr>
-        <tr><td>Privacy against a future quantum computer</td><td>Payment details encrypted with ML-KEM-1024 (FIPS 203)</td><td>Home page: "we obtain full post-quantum privacy"; overview: "opens a path to post-quantum privacy"</td><td>Not applicable: transparent payments are public</td></tr>
-        <tr><td>Can a quantum computer forge coins or spends?</td><td>No known attack; proofs claimed at NIST category 1 in each system</td><td>Its proofs and signatures rest on elliptic-curve discrete logarithms, which Shor's algorithm solves</td><td>No known attack on its hash functions; security depends on how many signatures a key makes</td></tr>
+        <tr><td>Quantum-private (old payments stay hidden)</td><td>Payment details encrypted with ML-KEM-1024 (FIPS 203)</td><td>Yes, by design: "quantum-private today" (memos under ML-KEM; commitments and nullifiers hash-based)</td><td>Not applicable: transparent payments are public</td></tr>
+        <tr><td>Quantum-sound (no forged spends or coins)</td><td>No known attack; soundness claimed at NIST category 1 in each system, on attack cost, with the proven bounds stated beside it</td><td>"Not yet quantum-sound"; planned "after a future upgrade"</td><td>No known attack on its hash functions; its level depends on how many signatures a key makes</td></tr>
         <tr><td>Combining many payments</td><td>Bundles with two proofs; provers paid by a consensus rule from up to 60% of the fees</td><td>Stamps merged by aggregators; "Miners are likely to vertically integrate aggregation"</td><td>Not applicable</td></tr>
         <tr><td>Size</td><td>A single payment alone (a leaf) is about 1.41 MB; a bundle carries many</td><td>Aims to "shrink transactions by two orders of magnitude"</td><td>Public key 40 bytes, signature 7,812 bytes</td></tr>
         <tr><td>Status</td><td>Live on the Ycash fast testnet; no mainnet height</td><td>"A proposed Zcash upgrade actively developed by community members"</td><td>"Status: research. There is no security proof for this parameter set and no outside review."</td></tr>
       </tbody>
     </table></div>
+    <p class="muted small">Words in the table: <em>ECDLP</em> is the elliptic-curve discrete logarithm problem above. A <em>SNARK</em> is a short proof that is quick to check; <em>recursive</em> means one proof can check other proofs. <em>NIST category 1</em> means at least as hard to break as searching for a 128-bit AES key, NIST's lowest post-quantum level. <em>FIPS</em> numbers are official US government standards.</p>
 
     <h2 id="tachyon">Tachyon</h2>
-    <p>Tachyon is a proposed Zcash upgrade. Its stated goals are smaller transactions and a chain state that validators can keep bounded. It aggregates transactions with proof-carrying data: proofs called stamps are merged so that one stamp covers many bundles. It also proposes "oblivious synchronization", in which a remote service helps a wallet without learning its nullifiers.</p>
-    <p><strong>Where Yugen differs.</strong> Tachyon keeps elliptic-curve cryptography for spending: its spend authority is RedPallas, its value commitments are Pedersen commitments on the Pallas curve, and its proof system Ragu is built on the elliptic-curve discrete-logarithm problem. Its pages claim post-quantum <em>privacy</em>; they do not claim that a quantum computer could not forge spends or proofs. Yugen moves all three parts, signature, proof and encryption, to schemes with no known fast quantum attack, and checks every bundle with two independent proof systems instead of one. Yugen also pays the people who make bundle proofs through a consensus rule, while the Tachyon book expects miners to integrate aggregation themselves.</p>
-    <p><strong>Where Tachyon has the advantage.</strong> Its transactions are far smaller: Yugen's single payment is about 1.41 MB, and a Yugen node that checks blocks needs a verifying plan of about 6.9 GB for System B. Elliptic-curve proof systems of the Halo family have been studied for years, while Yugen's hash-based systems and its security accounting are new and have had no outside review. Tachyon also works on keeping validator state bounded and on oblivious wallet synchronization.</p>
-    <p class="muted small">Sources, read 5 December 2026: <a href="https://tachyon.z.cash">tachyon.z.cash</a> and <a href="https://tachyon.z.cash/overview">its overview</a>; the <a href="https://github.com/tachyon-zcash/tachyon/tree/c4f648da9a011a10b9046e15e731acdb6323de8e">tachyon repository at commit c4f648da</a> (1 December 2026), its book chapters <a href="https://github.com/tachyon-zcash/tachyon/blob/c4f648da9a011a10b9046e15e731acdb6323de8e/book/src/keys.md">keys</a>, <a href="https://github.com/tachyon-zcash/tachyon/blob/c4f648da9a011a10b9046e15e731acdb6323de8e/book/src/authorization.md">authorization</a> and <a href="https://github.com/tachyon-zcash/tachyon/blob/c4f648da9a011a10b9046e15e731acdb6323de8e/book/src/aggregation.md">aggregation</a>; the <a href="https://github.com/tachyon-zcash/ragu/tree/7d0ede82c54c0c0eec30a3c6408d187b0adbaa3c">ragu repository at commit 7d0ede82</a> (2 December 2026); <a href="https://eprint.iacr.org/2025/2031">ePrint 2025/2031</a> for oblivious synchronization.</p>
+    <p>Tachyon is a proposed Zcash upgrade. Its goals are much smaller transactions and a chain state that validators can keep bounded. It combines transactions with <em>proof-carrying data</em> (proofs that carry the proof of every earlier step with them): proofs called <em>stamps</em> are merged, so that one stamp covers many bundles, by services the book calls <em>aggregators</em>. It also proposes "oblivious synchronization", in which a remote service helps a wallet without learning its nullifiers (the markers that show a coin has been spent without saying which coin).</p>
+    <p>Tachyon's book is open about its quantum plan. It is "designed to be quantum-private today and quantum-sound after a future upgrade": privacy must hold now, because data can be harvested, while protection against forgery "need only hold at spend time", so it "can wait for a coordinated network upgrade". Today its spend authority is RedPallas, its value commitments are Pedersen commitments on the Pallas curve (a sealed envelope for an amount), and its proof system Ragu rests on discrete logarithms; the book says plainly that a quantum computer could forge with these ("Not yet quantum-sound"). Its planned upgrade proves knowledge of a post-quantum signature inside the proof and moves to lattice-based folding, whose "details remain TBD".</p>
+    <p><strong>Where Yugen differs.</strong> Yugen takes now the kind of step Tachyon plans for later: the Falcon-512 signature is already checked inside the proof, and the proofs are already built from hash functions, so Yugen does not depend on a second upgrade arriving in time. It checks every bundle with two independent proof systems instead of one. And it pays the people who make bundle proofs through a consensus rule, while Tachyon's book leaves open whether miners will rely on aggregators from the network or integrate aggregation themselves ("likely" the latter, it says, and it lists this as an open question).</p>
+    <p><strong>Where Tachyon has the advantage.</strong> Its transactions are far smaller: a single Yugen payment is about 1.41 MB, and a Yugen node that checks blocks needs System B's verifying plan (a data file of about 6.9 GB on disk). Proof systems of the Halo family have been studied for years, while Yugen's hash-based systems and its security accounting are new and have had no outside review. Tachyon also works on keeping validator state bounded and on oblivious wallet synchronization.</p>
+    <p class="muted small">Sources, read 5 December 2026: <a href="https://tachyon.z.cash">tachyon.z.cash</a> and <a href="https://tachyon.z.cash/overview">its overview</a>; the <a href="https://github.com/tachyon-zcash/tachyon/tree/c4f648da9a011a10b9046e15e731acdb6323de8e">tachyon repository at commit c4f648da</a> (1 December 2026), its book chapters <a href="https://github.com/tachyon-zcash/tachyon/blob/c4f648da9a011a10b9046e15e731acdb6323de8e/book/src/keys.md">keys</a>, <a href="https://github.com/tachyon-zcash/tachyon/blob/c4f648da9a011a10b9046e15e731acdb6323de8e/book/src/authorization.md">authorization</a>, <a href="https://github.com/tachyon-zcash/tachyon/blob/c4f648da9a011a10b9046e15e731acdb6323de8e/book/src/aggregation.md">aggregation</a> and <a href="https://github.com/tachyon-zcash/tachyon/blob/c4f648da9a011a10b9046e15e731acdb6323de8e/book/src/revisit.md">"A Deep Dive on Tachyon"</a>, section "Quantum Safety" (that essay notes it "has not tracked every change since" and that the maintained chapters are authoritative where they differ); the <a href="https://github.com/tachyon-zcash/ragu/tree/7d0ede82c54c0c0eec30a3c6408d187b0adbaa3c">ragu repository at commit 7d0ede82</a> (2 December 2026); <a href="https://eprint.iacr.org/2025/2031">ePrint 2025/2031</a> (the research paper on oblivious synchronization).</p>
 
     <h2 id="bonsai">Bonsai</h2>
-    <p>Bonsai is an experimental hash-based signature scheme for Zcash's <em>transparent</em> outputs. It is built on SLH-DSA (FIPS 205) with one change, a different one-time signature (WOTS+C), and its own parameters: hashes cut to 160 bits and a 160-bit security target.</p>
+    <p>Bonsai is an experimental hash-based signature scheme for Zcash's <em>transparent</em> outputs. It starts from SLH-DSA (FIPS 205) and makes several changes for blockchain use: among them 20-byte hashes and a new one-time signature, WOTS+C (a variant of the Winternitz one-time signature that replaces checksum chains with a counter and a fixed digit sum), plus its own tree heights, encodings and key pruning.</p>
     <p><strong>Where Yugen differs.</strong> Ycash's comparable piece is not Yugen but the vault upgrade's transparent post-quantum addresses, and Yugen goes further by protecting the <em>shielded</em> pool. The specific differences in assumptions:</p>
     <ul>
       <li><strong>Standard as published, or a new variant.</strong> Ycash's hash-based addresses use SLH-DSA-SHA2-128s exactly as FIPS 205 defines it. Bonsai changes the scheme, and its own README says there is no security proof for its parameter set and no outside review.</li>
-      <li><strong>How many signatures a key may make.</strong> Bonsai's security level depends on a key's lifetime: about 2.9 million signatures for its regular profile and about 462 million for its high-volume profile, after which reused secrets lower its security below 160 bits. FIPS 205 parameter sets may sign up to 2<sup>64</sup> messages per key; FIPS 205 notes that at 10 billion signatures a second this would take over 58 years. We prefer a key that stays safe however it is used.</li>
+      <li><strong>How many signatures a key may make.</strong> Every hash-based key has a limit. Bonsai sets its limit by modelled usage: about 2.9 million signatures for its regular profile and about 462 million for its high-volume profile are where the average key reaches 160 bits, and at that point about one key in a thousand is some bits weaker (about 5 bits for regular keys). FIPS 205 parameter sets may sign up to 2<sup>64</sup> messages per key; FIPS 205 notes that at 10 billion signatures a second this would take over 58 years. We prefer a limit beyond any practical use.</li>
       <li><strong>What is covered.</strong> Bonsai covers transparent payments only. Yugen's purpose is the shielded pool, where both privacy and money are at stake.</li>
     </ul>
-    <p><strong>Where Bonsai has the advantage.</strong> It aims at a higher security margin, 160 bits against the 128-bit level (NIST category 1) of SLH-DSA-SHA2-128s, with a signature of about the same size (7,812 bytes against 7,856). It is designed to sign on a hardware wallet, and its public key is 40 bytes.</p>
-    <p class="muted small">Sources, read 5 December 2026: <a href="https://bonsai.zakura.com">bonsai.zakura.com</a>; the <a href="https://github.com/valargroup/bonsai/tree/289d172e3041371f714cc1093eb1f9ab877ffcb4">bonsai repository at commit 289d172e</a> (5 December 2026); <a href="https://csrc.nist.gov/pubs/fips/205/final">FIPS 205</a> for the 2<sup>64</sup> limit.</p>
+    <p><strong>Where Bonsai has the advantage.</strong> It aims at a high margin: 160-bit classical resistance to the hash attacks it rests on, with a signature of about the same size as SLH-DSA-SHA2-128s (7,812 bytes against 7,856). The two numbers measure different things: SLH-DSA-SHA2-128s is placed in NIST category 1 by FIPS 205, while Bonsai's notes say that "no category is claimed" for it, because its construction has not been analysed against NIST's definitions. It is designed to sign on a hardware wallet, and its public key is 40 bytes.</p>
+    <p class="muted small">Sources, read 5 December 2026: <a href="https://bonsai.zakura.com">bonsai.zakura.com</a>; the <a href="https://github.com/valargroup/bonsai/tree/289d172e3041371f714cc1093eb1f9ab877ffcb4">bonsai repository at commit 289d172e</a> (5 December 2026), its README, <a href="https://github.com/valargroup/bonsai/blob/289d172e3041371f714cc1093eb1f9ab877ffcb4/docs/spec.md">docs/spec.md</a> §8 "Relationship to FIPS 205" and <a href="https://github.com/valargroup/bonsai/blob/289d172e3041371f714cc1093eb1f9ab877ffcb4/docs/security.md">docs/security.md</a>; <a href="https://csrc.nist.gov/pubs/fips/205/final">FIPS 205</a> for the 2<sup>64</sup> limit.</p>
 
     <h2 id="choice">Your choice of signature</h2>
     <p>A digital signature proves that the owner of a key approved a payment. Ycash offers two post-quantum signature schemes, and they trade size and speed against how conservative their maths is:</p>
     <ul>
-      <li><strong>SLH-DSA</strong> (FIPS 205, final standard) relies only on hash functions, the most conservative choice there is. Its signatures are large (7,856 bytes) and slower to check (about 250 µs).</li>
-      <li><strong>FN-DSA-512, also called Falcon-512</strong>, relies on lattices. Its signatures are small (666 bytes) and fast to check (about 21–27 µs). Its standard, FIPS 206, has not been published yet.</li>
+      <li><strong>SLH-DSA</strong> (FIPS 205, a final standard) relies only on hash functions, the most conservative choice there is. Its signatures are large (7,856 bytes) and slower to check (about 250 microseconds, millionths of a second).</li>
+      <li><strong>FN-DSA-512, also called Falcon-512</strong>, relies on lattices. Its signatures are small (666 bytes) and fast to check (about 21–27 microseconds). Its standard, FIPS 206, has not been published yet.</li>
     </ul>
+    <p><strong>In short:</strong> for transparent post-quantum coins you choose SLH-DSA or Falcon (FN-DSA-512). Yugen shielded spends use Falcon-512: smaller and cheaper, and still quantum resistant. An SLH-DSA option for Yugen accounts is under consideration.</p>
     <figure class="dgm">
       <svg viewBox="0 0 520 504" role="img" aria-labelledby="dc-t dc-d">
         <title id="dc-t">Which signature guards your coins</title>
-        <desc id="dc-d">For coins at a transparent post-quantum address you choose the scheme, and the address shows it: SLH-DSA, hash-based, final standard FIPS 205, 7,856-byte signatures, addresses sqs or ybs on mainnet; or FN-DSA-512, lattice-based, FIPS 206 not yet published, 666-byte signatures, addresses sqf or ybf. YED holders must use FN-DSA-512, and vault owners use SLH-DSA by default. For coins in the Yugen shielded pool there is one scheme: Falcon-512, one key per account, checked inside the proof and never published.</desc>
+        <desc id="dc-d">For coins at a transparent post-quantum address you choose the scheme, and the address shows it: SLH-DSA, hash-based, final standard FIPS 205, 7,856-byte signatures, addresses sqs or ybs on mainnet; or FN-DSA-512, lattice-based, FIPS 206 not yet published, 666-byte signatures, addresses sqf or ybf. YED holders must use FN-DSA-512, and vault owners use SLH-DSA by default. For coins in the Yugen shielded pool there is one scheme today: Falcon-512, one key per account, checked inside the proof and never published.</desc>
         <defs>
           <marker id="dc-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
         </defs>
@@ -143,7 +154,7 @@ description: A factual comparison of Yugen with Zcash's Tachyon proposal and the
         <text class="ts" x="28" y="424">FIPS 206 not yet published</text>
         <text class="ts" x="28" y="442">signature 666 bytes</text>
         <rect class="bx-acc" x="272" y="200" width="232" height="130" rx="8"/>
-        <text class="tm" x="284" y="222">NO ADDRESS PREFIX CHOICE</text>
+        <text class="tm" x="284" y="222">ONE SCHEME TODAY</text>
         <text class="tb" x="284" y="246">Falcon-512</text>
         <text class="ts" x="284" y="266">one key per account</text>
         <text class="ts" x="284" y="284">checked inside the proof</text>
@@ -152,17 +163,17 @@ description: A factual comparison of Yugen with Zcash's Tachyon proposal and the
         <text class="ts" x="16" y="478">YED holders must use FN-DSA-512; vault owners use</text>
         <text class="ts" x="16" y="496">SLH-DSA by default. Prefixes shown are mainnet ones.</text>
       </svg>
-      <figcaption>The choice is real for transparent post-quantum addresses, and the address prefix shows it: <code>sqs…</code> or <code>sqf…</code> for YEC, <code>ybs…</code> or <code>ybf…</code> for YED (<code>tq…</code> and <code>yt…</code> on testnet). Inside Yugen there is no such choice today; an SLH-DSA option for Yugen accounts is under consideration.</figcaption>
+      <figcaption>The choice is real for transparent post-quantum addresses, and the address prefix shows it: <code>sqs…</code> or <code>sqf…</code> for YEC, <code>ybs…</code> or <code>ybf…</code> for YED (<code>tqs…</code>/<code>tqf…</code> and <code>yts…</code>/<code>ytf…</code> on testnet). Inside Yugen there is no such choice today; an SLH-DSA option for Yugen accounts is under consideration.</figcaption>
     </figure>
-    <p><strong>In short:</strong> for transparent post-quantum coins you choose SLH-DSA or Falcon (FN-DSA-512). Yugen shielded spends use Falcon-512: smaller and cheaper, and still quantum resistant. An SLH-DSA option for Yugen accounts is under consideration.</p>
-    <p><strong>Inside Yugen.</strong> Every Yugen account spends with one Falcon-512 key. The signature is checked inside the proof, so neither the signature nor the public key ever appears on the chain. The specification already defines Falcon-1024 as a second scheme for a later upgrade, but it is not enabled, and it also defines a recovery mode in which a spend needs a recovery key and no signature, as a hedge if Falcon were ever broken. SLH-DSA is not used inside Yugen.</p>
+    <p><strong>Inside Yugen.</strong> Every Yugen account spends with one Falcon-512 key. The signature is checked inside the proof, so neither the signature nor the public key ever appears on the chain. The specification also defines two hedges that are not enabled at launch: Falcon-1024 as a second scheme, and a recovery mode in which a spend needs a recovery key instead of a signature, for use if Falcon were ever broken. Each would be switched on by a later release.</p>
     <p>More on the two schemes: <a href="/quantum/">post-quantum addresses</a>.</p>
 
     <h2 id="systems">Two proof systems</h2>
     <p>Tachyon relies on one proof system. Yugen requires two, System A (leanVM) and System B (Binius64), with different maths and different code, and a node accepts a bundle only if both proofs pass. A hidden flaw in one system is then not enough to forge money. The cost is real: every payment is proved twice, and the proofs are large. The pair does not help against a flaw in what both share, such as the specification, the binding hashes or Falcon, and against plain brute force two systems cost an attacker only about twice the work of one. <a href="/yugen/#two-systems">How it works</a>.</p>
+    <p class="muted small">For experts: each system's soundness is claimed at NIST category 1 on attack cost, with the proven bounds and their conditions stated beside it (quantum 2<sup>69.58</sup> and 2<sup>70.45</sup> queries against 2<sup>64</sup>, classical 114.74 bits against 128, for a tree of proofs, under the recursion heuristic and the open obligations the specification lists). Sources on the <a href="/yugen/research/">research page</a>.</p>
 
     <h2 id="bundling">Bundling with paid provers</h2>
-    <p>Both Tachyon and Yugen combine many payments so that a block carries less proof data. In Yugen a wallet hands its payment to a bundler, and provers make the bundle's two proofs. The consensus rules pay those provers, per proof, from a pot of at most 60% of the bundle's fees, in the block's coinbase. Making proofs becomes paid work, not a favour. In Tachyon's book, aggregators merge stamps, and it expects miners to do this themselves. <a href="/yugen/#provers">How provers are paid</a>.</p>
+    <p>Both Tachyon and Yugen combine many payments so that a block carries less proof data. In Yugen a wallet hands its payment (a <em>leaf</em>) to a bundler, a service that gathers many payments into one <em>bundle</em>, and <em>provers</em>, computers that do the heavy proving work, make the bundle's two proofs. The consensus rules pay those provers, per proof, from a pot of at most 60% of the bundle's fees, in the block's coinbase. Making proofs becomes paid work, not a favour. In Tachyon's book, aggregators merge stamps; the book says miners are "likely to vertically integrate aggregation" and lists whether they will rely on the network or integrate it as an open question. <a href="/yugen/#provers">How provers are paid</a>.</p>
 
     <p>See also: <a href="/yugen/">how Yugen works</a> · <a href="/yugen/research/">research and acknowledgments</a>.</p>
   </div>
