@@ -152,8 +152,9 @@ description: A factual comparison of Yugen with Zcash's Tachyon proposal and the
         <text class="ts" x="16" y="478">YED holders must use FN-DSA-512; vault owners use</text>
         <text class="ts" x="16" y="496">SLH-DSA by default. Prefixes shown are mainnet ones.</text>
       </svg>
-      <figcaption>The choice is real for transparent post-quantum addresses, and the address prefix shows it: <code>sqs…</code> or <code>sqf…</code> for YEC, <code>ybs…</code> or <code>ybf…</code> for YED (<code>tq…</code> and <code>yt…</code> on testnet). Inside Yugen there is no such choice today.</figcaption>
+      <figcaption>The choice is real for transparent post-quantum addresses, and the address prefix shows it: <code>sqs…</code> or <code>sqf…</code> for YEC, <code>ybs…</code> or <code>ybf…</code> for YED (<code>tq…</code> and <code>yt…</code> on testnet). Inside Yugen there is no such choice today; an SLH-DSA option for Yugen accounts is under consideration.</figcaption>
     </figure>
+    <p><strong>In short:</strong> for transparent post-quantum coins you choose SLH-DSA or Falcon (FN-DSA-512). Yugen shielded spends use Falcon-512: smaller and cheaper, and still quantum resistant. An SLH-DSA option for Yugen accounts is under consideration.</p>
     <p><strong>Inside Yugen.</strong> Every Yugen account spends with one Falcon-512 key. The signature is checked inside the proof, so neither the signature nor the public key ever appears on the chain. The specification already defines Falcon-1024 as a second scheme for a later upgrade, but it is not enabled, and it also defines a recovery mode in which a spend needs a recovery key and no signature, as a hedge if Falcon were ever broken. SLH-DSA is not used inside Yugen.</p>
     <p>More on the two schemes: <a href="/quantum/">post-quantum addresses</a>.</p>
 

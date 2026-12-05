@@ -87,6 +87,8 @@ a { color: var(--text-strong); text-decoration-color: var(--accent); text-underl
 a:hover { color: var(--accent); }
 code, pre, kbd { font-family: var(--font-mono); }
 :not(pre) > code { font-size: .88em; color: var(--text-strong); }
+.prose :not(pre) > code { white-space: nowrap; }
+.prose :not(pre) > code.wrap { white-space: normal; overflow-wrap: anywhere; }
 img, svg { max-width: 100%; }
 h1, h2, h3 { font-family: var(--font-serif); font-weight: 500; color: var(--text-strong); }
 
@@ -509,7 +511,7 @@ html[data-js] .dl-nojs { display: none; }
 .dgm { margin: 2rem 0 2.4rem; --bad-fg: #f0948a; --bad-bg: #351816; }
 :root[data-theme="light"] .dgm { --bad-fg: #a3302a; --bad-bg: #fbe6e3; }
 @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .dgm { --bad-fg: #a3302a; --bad-bg: #fbe6e3; } }
-.dgm svg { display: block; width: 100%; max-width: 100%; height: auto; }
+.dgm svg { display: block; width: 100%; max-width: 600px; margin-inline: auto; height: auto; }
 .dgm figcaption { margin-top: .7rem; font-size: .9rem; color: var(--text-muted); }
 .dgm .bx { fill: var(--bg-raised); stroke: var(--rule-strong); stroke-width: 1.5; }
 .dgm .bx-acc { fill: var(--accent-wash); stroke: var(--accent); stroke-width: 1.5; }
@@ -529,10 +531,10 @@ html[data-js] .dl-nojs { display: none; }
 .dgm .ah { fill: var(--text-muted); }
 .dgm .ah-acc { fill: var(--accent); }
 .dgm .ah-pend { fill: var(--pend-fg); }
-.dgm text { font-family: var(--font-serif); font-size: 15px; fill: var(--text); }
-.dgm .tb { font-weight: 600; font-size: 17px; fill: var(--text-strong); }
-.dgm .ts { font-size: 13.5px; fill: var(--text-muted); }
-.dgm .tm { font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; fill: var(--accent); }
+.dgm text { font-family: var(--font-serif); font-size: 17px; fill: var(--text); }
+.dgm .tb { font-weight: 600; font-size: 18.5px; fill: var(--text-strong); }
+.dgm .ts { font-size: 16px; fill: var(--text-muted); }
+.dgm .tm { font-family: var(--font-mono); font-size: 15.5px; letter-spacing: .05em; fill: var(--accent); }
 .dgm .tok { fill: var(--ok-fg); font-weight: 600; }
 .dgm .tbad { fill: var(--bad-fg); font-weight: 600; }
 .dgm .tpend { fill: var(--pend-fg); }
