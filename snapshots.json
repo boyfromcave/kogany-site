@@ -15,7 +15,7 @@
       "binary": "koganyd",
       "aliases": [],
       "heading": "Kogany snapshots",
-      "lead": "Kogany's state database, for koganyd only: made by koganyd beta1, restored by beta1 to beta6.",
+      "lead": "Kogany's state database, for koganyd only: the latest made by koganyd beta1, the earlier height by a pre-release build (format 30.2.0 too); all restored by beta1 to beta6.",
       "notes": [
         "State format 30.2.0, written by koganyd beta1 and beta2. koganyd beta3 to beta6 restore it and upgrade it in place at the first start, once, before the node answers RPC: beta3 to 30.3.0; beta5 and beta6 on through 30.3.0 and 30.4.0 to 30.8.0 (30.4.0 and 30.8.0 add the Yugen tables, empty on mainnet: Yugen has no mainnet height). The upgrade is one-way. A koganyd with another major format version (not 30) ignores the bundle and syncs from genesis."
       ]
