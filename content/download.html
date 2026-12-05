@@ -141,19 +141,31 @@ description: Pre-release node binaries for Kogany (koganyd v1.8.0-ycash.beta6) a
     <section class="snap-panel dl-panel" id="yecwallet" data-tab-panel>
       <header class="snap-panel-head"><h2>YecWallet</h2></header>
       <div class="dl-top">
-        <h3><a href="https://github.com/boyfromcave/yecwallet-dd/releases/tag/v6.22.0-beta3" rel="noopener">YecWallet v6.22.0-beta3</a></h3>
-        <ul class="snap-facts"><li>17 Nov 2026</li><li>pre-release</li><li>desktop wallet, ycashd built in</li></ul>
+        <h3><a href="https://github.com/boyfromcave/yecwallet-dd/releases/tag/v6.23.0-beta4" rel="noopener">YecWallet v6.23.0-beta4</a></h3>
+        <ul class="snap-facts"><li>28 Nov 2026</li><li>pre-release</li><li>desktop wallet, ycashd built in</li></ul>
       </div>
-      <p>The Ycash desktop wallet with the Yellowback tab for YED. It bundles <code>ycashd</code> v6.22.0-beta3, so it needs no separate node. macOS Apple silicon is the main build (<code>macos-arm64-yecwallet-v6.22.0-beta3.dmg</code>); macOS Intel, Linux and Windows are built on a best-effort basis and may be missing from a release.</p>
+      <p>The Ycash desktop wallet with the Yellowback tab for YED, and Yugen and post-quantum addresses as Send recipients. It bundles <code>ycashd</code> v6.23.0-beta4 and the Yugen helpers, so it needs no separate node. macOS Apple silicon is the main build; macOS Intel and Linux are built on a best-effort basis. There is no Windows package on this line.</p>
+      <div class="table-wrap"><table class="dl-assets">
+        <thead><tr><th>Platform</th><th>File</th><th class="r">Size</th></tr></thead>
+        <tbody>
+          <tr><td>macOS Apple silicon</td><td><a href="https://github.com/boyfromcave/yecwallet-dd/releases/download/v6.23.0-beta4/macos-arm64-yecwallet-v6.23.0-beta4.dmg"><code>macos-arm64-yecwallet-v6.23.0-beta4.dmg</code></a></td><td class="r">84.5 MB</td></tr>
+          <tr><td>macOS Intel <span class="muted">(best effort)</span></td><td><a href="https://github.com/boyfromcave/yecwallet-dd/releases/download/v6.23.0-beta4/macos-x86_64-yecwallet-v6.23.0-beta4.dmg"><code>macos-x86_64-yecwallet-v6.23.0-beta4.dmg</code></a></td><td class="r">88.0 MB</td></tr>
+          <tr><td>Linux x86_64 <span class="muted">(best effort)</span></td><td><a href="https://github.com/boyfromcave/yecwallet-dd/releases/download/v6.23.0-beta4/linux-x86_64-yecwallet-v6.23.0-beta4.tar.gz"><code>linux-x86_64-yecwallet-v6.23.0-beta4.tar.gz</code></a></td><td class="r">87.3 MB</td></tr>
+          <tr><td>Checksums</td><td><a href="https://github.com/boyfromcave/yecwallet-dd/releases/download/v6.23.0-beta4/SHA256SUMS"><code>SHA256SUMS</code></a>, <a href="https://github.com/boyfromcave/yecwallet-dd/releases/download/v6.23.0-beta4/SHA256SUMS.minisig"><code>.minisig</code></a>, <a href="https://github.com/boyfromcave/yecwallet-dd/releases/download/v6.23.0-beta4/SHA256SUMS.cosign.bundle"><code>.cosign.bundle</code></a></td><td class="r">—</td></tr>
+        </tbody>
+      </table></div>
       <div class="code"><div class="code-bar"><span class="file">Check the download first (macOS)</span><span class="spacer"></span><button class="copy-btn" type="button" data-copy-target="yecwallet-verify">Copy</button></div>
 <pre id="yecwallet-verify"><span class="c"># in the folder holding the .dmg, SHA256SUMS and SHA256SUMS.minisig from the release page</span>
 <span class="k">shasum</span> -a 256 -c --ignore-missing SHA256SUMS
-<span class="k">minisign</span> -Vm SHA256SUMS -P RWQYr5PFpiPJAigk86vf89bPYrJCXj5tskgRAPRYFsEXyciZo8dveOGQ</pre></div>
-      <p class="snap-note">Expect <code>OK</code> next to your <code>.dmg</code>, then <code>Signature and comment signature verified</code>. If either check fails, delete the download.</p>
+<span class="k">minisign</span> -Vm SHA256SUMS -P RWQYr5PFpiPJAigk86vf89bPYrJCXj5tskgRAPRYFsEXyciZo8dveOGQ
+<span class="k">cosign</span> verify-blob --bundle <span class="s">SHA256SUMS.cosign.bundle</span> \
+  --certificate-identity <span class="s">https://github.com/boyfromcave/yecwallet-dd/.github/workflows/yecwallet-release.yml@refs/tags/v6.23.0-beta4</span> \
+  --certificate-oidc-issuer <span class="s">https://token.actions.githubusercontent.com</span> SHA256SUMS</pre></div>
+      <p class="snap-note">Expect <code>OK</code> next to your <code>.dmg</code>, then <code>Signature and comment signature verified</code> and <code>Verified OK</code>. If any check fails, delete the download.</p>
+      <p class="snap-note">Known limitations: Yugen is send-only in this wallet for now (no Yugen receive address, no Yugen balance line, and the confirm dialog does not show the Yugen fee); the bundled node is <code>ycashd</code> 6.23.0-beta4, which sends Yugen transfers as leaves, not through a bundler. All in the <a href="https://github.com/boyfromcave/yecwallet-dd/releases/tag/v6.23.0-beta4" rel="noopener">release notes</a>.</p>
       <details class="snap-more">
         <summary>macOS: opening it the first time</summary>
         <p>YecWallet is not signed with an Apple Developer ID and not notarized, so macOS cannot say who made it; the project's own signatures above can. Install it by dragging <code>yecwallet</code> onto <code>Applications</code>. The first open shows <em>"yecwallet" Not Opened</em>: click <strong>Done</strong> (not Move to Trash), then open <strong>System Settings → Privacy &amp; Security</strong>, scroll to <strong>Security</strong>, click <strong>Open Anyway</strong>, confirm, and click <strong>Open Anyway</strong> once more. Right-click → Open no longer skips this on current macOS. Macs managed by an organization may block the app with no override.</p>
-        <p>Windows shows a SmartScreen prompt for the same reason: <strong>More info → Run anyway</strong>.</p>
       </details>
       <p class="small muted">Only official source: <a href="https://github.com/boyfromcave/yecwallet-dd/releases" rel="noopener">GitHub releases</a> · <a href="https://github.com/boyfromcave/yecwallet-dd/blob/upgrade/vault/docs/install-macos.md" rel="noopener">the full macOS guide</a> · <a href="https://github.com/boyfromcave/yecwallet-dd/issues" rel="noopener">report a problem</a></p>
     </section>
