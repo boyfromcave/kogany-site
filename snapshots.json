@@ -29,7 +29,7 @@
         "ycashd"
       ],
       "heading": "Ycash6 snapshots",
-      "lead": "ycashd datadirs, for ycashd only: made by 6.22.0-beta3 (full) and 6.22.0-beta2 (full insight), each restored by the release that made it and every later one up to 6.24.0-beta6.",
+      "lead": "ycashd datadirs, for ycashd only: the latest made by 6.22.0-beta3 (full) and 6.22.0-beta2 (full insight), the earlier heights by 6.22.0-rc1; each restored by the release that made it and every later one up to 6.24.0-beta6.",
       "notes": [
         "No wallet, peers.dat or ycash.conf. -reindex-chainstate rechecks the state from the snapshot's own blocks.",
         "ycashd 6.23.0-beta4 to 6.24.0-beta6 run these datadirs as they are: on mainnet they follow the 6.22 line's rules, the block, chainstate and vault database formats are unchanged since 6.22.0-beta3, and Yugen, which they add, has no mainnet height, so no Yugen state is needed."

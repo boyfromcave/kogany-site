@@ -218,7 +218,7 @@ def commands(cfg, data, fam):
         lines += [c(f"# {next(n)} · replace the state"),
                   f'{k("rm")} -rf "$CACHE/state" "$CACHE/non_finalized_state"',
                   f'{k("mkdir")} -p "$CACHE" && {k("tar")} -xzf $T -C "$CACHE"',
-                  f'{k("cat")} "$CACHE/state/v30/mainnet/version"   {c("# must be 30.2.0 (koganyd beta6 upgrades it to 30.8.0 at the first start)")}', "",
+                  f'{k("cat")} "$CACHE/state/v30/mainnet/version"   {c("# must be 30.2.0 (koganyd beta3 or later upgrades it at the first start)")}', "",
                   c(f"# {next(n)} · start — after the one-time format upgrade the node resumes from block $H, not genesis"),
                   f'{k("koganyd")} start']
     else:
