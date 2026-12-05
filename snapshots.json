@@ -11,27 +11,28 @@
     {
       "id": "kogany",
       "tab": "Kogany",
-      "sub": "koganyd",
+      "sub": "koganyd beta1 to beta6",
       "binary": "koganyd",
       "aliases": [],
       "heading": "Kogany snapshots",
-      "lead": "Kogany's state database, for koganyd only.",
+      "lead": "Kogany's state database, for koganyd only: the latest made by koganyd beta1, the earlier height by a pre-release build (format 30.2.0 too); all restored by beta1 to beta6.",
       "notes": [
-        "State format 30.2.0 (koganyd beta1 and beta2). koganyd beta3 restores it and upgrades it to 30.3.0 once at the first start; a build with another format ignores it and syncs from genesis."
+        "State format 30.2.0, written by koganyd beta1 and beta2. koganyd beta3 to beta6 restore it and upgrade it in place at the first start, once, before the node answers RPC: beta3 to 30.3.0; beta5 and beta6 on through 30.3.0 and 30.4.0 to 30.8.0 (30.4.0 and 30.8.0 add the Yugen tables, empty on mainnet: Yugen has no mainnet height). The upgrade is one-way. A koganyd with another major format version (not 30) ignores the bundle and syncs from genesis."
       ]
     },
     {
       "id": "ycash6",
       "tab": "Ycash6",
-      "sub": "ycashd 6.22.x",
+      "sub": "ycashd 6.22 to 6.24",
       "binary": "ycashd",
       "aliases": [
         "ycashd"
       ],
       "heading": "Ycash6 snapshots",
-      "lead": "ycashd 6.22.x datadirs, for ycashd only.",
+      "lead": "ycashd datadirs, for ycashd only: the latest made by 6.22.0-beta3 (full) and 6.22.0-beta2 (full insight), the earlier heights by 6.22.0-rc1; each restored by the release that made it and every later one up to 6.24.0-beta6.",
       "notes": [
-        "No wallet, peers.dat or ycash.conf. -reindex-chainstate rechecks the state from the snapshot's own blocks."
+        "No wallet, peers.dat or ycash.conf. -reindex-chainstate rechecks the state from the snapshot's own blocks.",
+        "ycashd 6.23.0-beta4 to 6.24.0-beta6 run these datadirs as they are: on mainnet they follow the 6.22 line's rules, the block, chainstate and vault database formats are unchanged since 6.22.0-beta3, and Yugen, which they add, has no mainnet height, so no Yugen state is needed."
       ]
     }
   ],
@@ -56,7 +57,8 @@
         "SHA256SUMS",
         "SHA256SUMS.minisig"
       ],
-      "note": "One-way: the node must run in pruned mode (tx_retention ≥ 10,000) and can't go back to archive. Step 2 sets it."
+      "note": "One-way: the node must run in pruned mode (tx_retention ≥ 10,000) and can't go back to archive. Step 2 sets it.",
+      "more": "After the first-start upgrade a pruned node answers getblockchaininfo.transactions, but its transparent pools by type say monitored: false: the blocks they are computed from were pruned. An archive bundle gets both."
     },
     {
       "id": "archive",

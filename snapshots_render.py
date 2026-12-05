@@ -218,8 +218,8 @@ def commands(cfg, data, fam):
         lines += [c(f"# {next(n)} · replace the state"),
                   f'{k("rm")} -rf "$CACHE/state" "$CACHE/non_finalized_state"',
                   f'{k("mkdir")} -p "$CACHE" && {k("tar")} -xzf $T -C "$CACHE"',
-                  f'{k("cat")} "$CACHE/state/v30/mainnet/version"   {c("# must be 30.2.0")}', "",
-                  c(f"# {next(n)} · start — the node resumes from block $H, not genesis"),
+                  f'{k("cat")} "$CACHE/state/v30/mainnet/version"   {c("# must be 30.2.0 (koganyd beta3 or later upgrades it at the first start)")}', "",
+                  c(f"# {next(n)} · start — after the one-time format upgrade the node resumes from block $H, not genesis"),
                   f'{k("koganyd")} start']
     else:
         lines += [c(f"# {next(n)} · restore into a datadir with no blocks/ or chainstate/"),
@@ -251,14 +251,12 @@ def ycashd_commands(fam, base, key, now, first):
     source = base + "/" + fam["latest"].rsplit("/", 1)[0] + "/"
 
     n = iter(range(first, first + 9))
-    auto = [c("# with ycash-bootstrap (ycash6 6.22.0-beta3 or later: contrib/bootstrap/ in the source, on PATH in the ycashd image)"),
-            c("# it checks the signature and every part before use and needs the datadir plus one part (1 GiB) and 1 GiB of working space"), "",
-            c("# known issue in 6.22.0-beta3: snapshot restores with the node check are refused on mainnet. Run with"),
-            c("#   --ycashd and --cli, this release's ycash-bootstrap downloads and unpacks the whole bundle, then reports"),
-            c("#   that vault_statehash disagrees, removes the restored files and leaves main.bootstrap-incomplete."),
-            c("#   The bundles are fine. Workaround: restore without --ycashd/--cli, as below (the signature, the checksums"),
-            c("#   and every file's hash are still checked), then start the node; or use ycash-bootstrap from upgrade/vault"),
-            c("#   (ycash6 #139), add --ycashd \"$(command -v ycashd)\" --cli \"$(command -v ycash-cli)\", and ycashd checks the state offline"), ""]
+    auto = [c("# with ycash-bootstrap: it is not in the release packages; it is contrib/bootstrap/ in the ycash6 source"),
+            c("#   (tag v6.24.0-beta6) and on PATH in the ycashd image"),
+            c("# it checks the signature and every part before use and needs the datadir plus one part (1 GiB) and 1 GiB of working space;"),
+            c("#   with ycashd and ycash-cli on PATH (or --ycashd and --cli) it also checks the node's state at the height against the statement"),
+            c("# use its copy from 6.23.0-beta4 or later: 6.22.0-beta3's refuses every mainnet restore with the node check"),
+            c("#   (vault_statehash; fixed by ycash6 #139)"), ""]
     if conf:
         auto += [c(f"# {next(n)} · this datadir holds the indexes: the node must run with these flags"), *conf, ""]
     auto += [c(f"# {next(n)} · restore into a datadir with no blocks/ or chainstate/ ({now})"),
