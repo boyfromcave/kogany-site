@@ -6,37 +6,37 @@ description: Yugen is the proposed Ycash network upgrade that adds a shielded po
   <header class="page-head">
     <p class="eyebrow">Network upgrade · fast testnet</p>
     <h1>Yugen</h1>
-    <p class="lede">Yugen is a new shielded pool for Ycash: a place where payments are private and where the keys, the encryption and the proofs are built to resist a future quantum computer. It runs today on the public fast testnet. Mainnet has no activation height.</p>
+    <p class="lede">Yugen is a new private pool for Ycash, built to keep payments private and secure even against the quantum computers of the future: a new frontier of quantum security for private payments. It runs today on the public fast testnet. Mainnet has no activation height.</p>
   </header>
   <div class="column prose section-end">
-    <div class="notice"><p><strong>Testnet only, beta software.</strong> Yugen is active on the fast testnet (<code>testnet-yb-fast</code>) from height 513,488, and on regtest at a height you choose. Mainnet and the normal testnet have no Yugen height, and no date is promised. Yugen, the vault upgrade and Ycash Yellowback (YED) are proposals: they have not been adopted by the Ycash Foundation and have not been audited.</p></div>
+    <div class="notice"><p><strong>Testnet only, beta software.</strong> Yugen is active on the fast testnet (<code>testnet-yb-fast</code>) from height 513,488, and on private test networks at a height you choose. Mainnet and the normal testnet have no Yugen height, and no date is promised. Yugen, the vault upgrade and Ycash Yellowback (YED) are proposals: they have not been adopted by the Ycash Foundation and have not been audited.</p></div>
 
     <h2 id="what">What Yugen is</h2>
-    <p>Ycash already has a shielded pool, Sapling. A <strong>shielded pool</strong> is the part of the chain where payments are encrypted: the chain records that a valid payment happened, but not who paid whom or how much. Sapling's math rests on elliptic curves. A large enough quantum computer could break that math. Such a machine does not exist today, but the chain keeps everything forever.</p>
-    <p>Yugen is a second shielded pool, beside Sapling, built without that weakness:</p>
+    <p>Ycash already has a private pool, Sapling, and Sapling is safe today. In a private pool (a <strong>shielded pool</strong>) payments are encrypted: the chain records that a valid payment happened, but not who paid whom or how much. Sapling's protection rests on elliptic-curve cryptography: math problems that today's computers cannot solve. A large enough quantum computer, a new kind of machine that does not exist today, could solve them (with Shor's algorithm). Because a blockchain keeps its records for good, it makes sense to prepare early.</p>
+    <p>Yugen is that preparation: a second private pool, beside Sapling, built from the start on math that quantum computers are not known to break:</p>
     <ul>
-      <li><strong>Spending</strong> is authorised with a Falcon-512 signature, a post-quantum signature scheme. The signature is checked inside the proof instead of being published on the chain.</li>
-      <li><strong>Encryption</strong> of the payment details sent to the receiver uses ML-KEM-1024, a post-quantum key exchange standardized by NIST.</li>
-      <li><strong>Proofs</strong> come from two separate proof systems, both built from hash functions rather than elliptic curves (<a href="#two-systems">below</a>).</li>
+      <li><strong>Spending</strong> is approved with a Falcon-512 signature, a digital signature designed to resist quantum computers. The signature is checked inside the proof (<a href="#words">below</a>), so it never appears on the chain.</li>
+      <li><strong>Encryption</strong>: the payment details sent to the receiver are locked with a key set up by ML-KEM-1024, a quantum-resistant key-encapsulation mechanism standardized by NIST, the US standards agency (FIPS 203).</li>
+      <li><strong>Proofs</strong> come from two separate checking methods (<a href="#two-systems">below</a>), both built only from hash functions rather than elliptic curves. A hash function is a digital fingerprint: it turns any data into a short code that cannot be run backwards.</li>
     </ul>
-    <p>Yugen is a <strong>network upgrade</strong>: new rules that every full node checks from an activation height on. Its <strong>branch ID</strong>, the number that names this set of rules and that every Yugen transaction signs, is <code>0x59474e30</code>. Both node lines implement it, <code>ycashd</code> 6.24.0-beta6 and <code>koganyd</code> v1.8.0-ycash.beta6, and on the fast testnet they agree block for block.</p>
+    <p>Yugen is a <strong>network upgrade</strong>: a set of new rules that every full node checks from an agreed block height on. Its <strong>branch ID</strong>, the number that names this set of rules and that every Yugen transaction signs, is <code>0x59474e30</code>. Two separate node programs implement it, <code>ycashd</code> and <code>koganyd</code>, and on the fast testnet they agree block for block. The published test releases with Yugen are <code>ycashd</code> 6.23.0-beta5 and <code>koganyd</code> v1.8.0-ycash.beta5. Bundling, described below, comes with beta6 (<code>ycashd</code> 6.24.0-beta6, <code>koganyd</code> v1.8.0-ycash.beta6): its release candidate runs on the fast testnet, and it is not published yet.</p>
 
     <h2 id="words">Words you will meet</h2>
     <dl class="terms">
       <dt>Proof</dt>
       <dd>A short piece of data that convinces anyone a statement is true without showing the secrets behind it. Here the statement is "this payment follows the rules": the sender owns the coins, no coin is spent twice, and no value is created.</dd>
       <dt>Proof system</dt>
-      <dd>A method, with its own math and its own code, for making and checking proofs. Yugen uses two: System A (leanVM) and System B (Binius64).</dd>
+      <dd>A checking method, with its own math and its own code, for making and checking proofs. Yugen uses two, System A (leanVM) and System B (Binius64), so that a flaw in one is caught by the other.</dd>
       <dt>Leaf</dt>
-      <dd>One Yugen payment as the wallet builds it: the payment record plus two wallet proofs, one per proof system. A leaf is about 1.41 MB, so it is big.</dd>
+      <dd>One Yugen payment as the wallet builds it: the payment record plus two wallet proofs, one per proof system. A leaf is about 1.41 MB, far bigger than an ordinary payment.</dd>
       <dt>Bundle</dt>
-      <dd>One transaction that carries many payments under just two proofs, one per proof system. The wallet proofs are checked inside the bundle proofs, so they do not go into the block.</dd>
+      <dd>One transaction that carries many payments under just two proofs, one per proof system. The provers check the wallet proofs inside the bundle's two proofs, so the wallet proofs do not go into the block.</dd>
       <dt>Bundler</dt>
       <dd>A service that collects leaves from wallets, checks each one with its node, and organises them into a bundle. The fast testnet's public bundler is <code class="wrap">https://fastnet-bundler.ycash.team/wallet</code>.</dd>
       <dt>Prover</dt>
       <dd>A computer that does the heavy work of making a bundle's proofs. Provers are paid on chain from the bundle's fees.</dd>
-      <dt>Miner, block, coinbase</dt>
-      <dd>A miner puts transactions into a block. The <strong>coinbase</strong> is the first transaction of every block: it pays the miner, and in Yugen it also pays the provers.</dd>
+      <dt>Miner, block, block reward</dt>
+      <dd>A miner puts transactions into a block and is paid a reward in the block's first transaction, called the <strong>coinbase</strong>. With Yugen, that transaction also pays the provers.</dd>
       <dt>Deposit, transfer, withdrawal</dt>
       <dd>Moving coins into Yugen (from Sapling or a transparent address), within Yugen, and out of Yugen again.</dd>
       <dt>zat</dt>
@@ -48,7 +48,7 @@ description: Yugen is the proposed Ycash network upgrade that adds a shielded po
     <figure class="dgm">
       <svg viewBox="0 0 520 700" role="img" aria-labelledby="dj-t dj-d">
         <title id="dj-t">The life of a Yugen payment</title>
-        <desc id="dj-d">Six steps from top to bottom. 1, the wallet builds the payment as a leaf with its two wallet proofs. 2, it sends the leaf to a bundler, which collects many leaves and checks each with its node. 3, the bundler hands out proof tasks to provers, who prove the bundle with two proofs, one per proof system. 4, the bundle is one small transaction plus two proofs, relayed to nodes. 5, a miner puts the bundle in a block and pays the provers in the coinbase. 6, every node checks both proofs. On the right, a dashed exception path: only if no bundler answers, the bundler drops the send, or it is not mined within 8 blocks, the wallet broadcasts the leaf itself, once, and it can go straight to a miner.</desc>
+        <desc id="dj-d">Six steps from top to bottom. 1, the wallet builds the payment as a leaf with its two wallet proofs. 2, it sends the leaf to a bundler, which collects many leaves and checks each with its node. 3, the bundler hands out proof tasks to provers, who prove the bundle with two proofs, one per proof system. 4, the bundle is one small transaction plus two proofs, relayed to nodes. 5, a miner puts the bundle in a block, and the block pays the provers from the fees. 6, every node checks both proofs. On the right, a dashed exception path: only if no bundler answers, the bundler drops the send, or it is not mined within 8 blocks, the wallet sends out the leaf itself, once, and it can go straight to a miner.</desc>
         <defs>
           <marker id="dj-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
           <marker id="dj-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="ah-pend" d="M0 0L10 5L0 10z"/></marker>
@@ -70,21 +70,21 @@ description: Yugen is the proposed Ycash network upgrade that adds a shielded po
         <rect class="bx" x="16" y="248" width="316" height="88" rx="8"/>
         <text class="tm" x="30" y="273">3 · PROVERS</text>
         <text class="tb" x="30" y="301">Prove the whole bundle</text>
-        <text class="ts" x="30" y="324">two proofs, one per proof system</text>
+        <text class="ts" x="30" y="324">two proofs: one by System A, one by B</text>
         <path class="ln" d="M150 336V360" marker-end="url(#dj-a)"/>
         <text class="ts" x="162" y="355">return the proofs</text>
 
         <rect class="bx-acc" x="16" y="364" width="316" height="88" rx="8"/>
         <text class="tm" x="30" y="389">4 · BUNDLE</text>
         <text class="tb" x="30" y="417">One small transaction</text>
-        <text class="ts" x="30" y="440">plus its two proofs, relayed to nodes</text>
+        <text class="ts" x="30" y="440">plus its two proofs, passed to nodes</text>
         <path class="ln" d="M150 452V476" marker-end="url(#dj-a)"/>
         <text class="ts" x="162" y="471">reaches a miner</text>
 
         <rect class="bx" x="16" y="480" width="316" height="88" rx="8"/>
         <text class="tm" x="30" y="505">5 · MINER</text>
         <text class="tb" x="30" y="533">Puts the bundle in a block</text>
-        <text class="ts" x="30" y="556">and pays the provers in the coinbase</text>
+        <text class="ts" x="30" y="556">and the provers are paid from the fees</text>
         <path class="ln" d="M150 568V592" marker-end="url(#dj-a)"/>
         <text class="ts" x="162" y="587">mined</text>
 
@@ -105,11 +105,11 @@ description: Yugen is the proposed Ycash network upgrade that adds a shielded po
         <text class="ts" x="360" y="385">mined within</text>
         <text class="ts" x="360" y="406">8 blocks.</text>
         <text class="ts" x="360" y="432">Then the wallet</text>
-        <text class="ts" x="360" y="453">broadcasts the</text>
+        <text class="ts" x="360" y="453">sends out the</text>
         <text class="ts" x="360" y="474">leaf itself, once.</text>
         <path class="ln-pend" d="M428 484V524H336" marker-end="url(#dj-p)"/>
       </svg>
-      <figcaption>The normal route runs down the left. The dashed route on the right is the exception: a wallet broadcasts its own leaf only when the bundler route fails. If a bundler refuses a send as invalid, the send simply ends, with no leaf, and the coins stay spendable.</figcaption>
+      <figcaption>The normal route runs down the left. The dashed route on the right is the exception: a wallet sends out its own leaf only when the bundler route fails. If a bundler refuses a send as invalid, the send simply ends, with no leaf, and the coins stay spendable.</figcaption>
     </figure>
     <p>Every kind of Yugen send takes this route: deposits, transfers and withdrawals. After handing over a send, the wallet follows it until it is on chain, asking the bundler every 5 seconds. The wait of 8 blocks is the default of the wallet option <code>-yugenbundlerwait</code>.</p>
 
@@ -168,7 +168,7 @@ description: Yugen is the proposed Ycash network upgrade that adds a shielded po
     <p>A bundle can be small, too. In fast testnet block 513,881, on a quiet network, a single transfer still went through as a bundle of one, not as a leaf.</p>
 
     <h2 id="two-systems">Two proof systems, both checked</h2>
-    <p>Proof systems are new and complex. A hidden mistake in the math or in the code could let someone make a false proof that still passes. Yugen guards against this the way a bank vault uses two different locks from two different locksmiths: every Yugen proof is made twice, once in System A (leanVM) and once in System B (Binius64), and a node accepts a bundle only if <strong>both</strong> proofs pass. The two systems are built differently, with different hash functions inside, so one flaw is unlikely to be in both.</p>
+    <p>These checking methods are new and complex. A hidden mistake in the math or in the code could let someone make a false proof that still passes. Yugen guards against this the way a bank vault uses two different locks from two different locksmiths: every Yugen proof is made twice, once in System A (leanVM) and once in System B (Binius64), and a node accepts a bundle only if <strong>both</strong> proofs pass. The two systems are built differently, and most of their inner work uses different hash functions (System A Keccak-256; System B SHA-256, and BLAKE3 for its Merkle trees), so one flaw is unlikely to be in both.</p>
     <figure class="dgm">
       <svg viewBox="0 0 520 506" role="img" aria-labelledby="ds-t ds-d">
         <title id="ds-t">System A and System B: both must accept</title>
@@ -205,7 +205,7 @@ description: Yugen is the proposed Ycash network upgrade that adds a shielded po
         <rect class="bx-bad" x="142" y="384" width="90" height="50" rx="5"/><text class="tc tbad" x="187" y="415">fooled</text>
         <rect class="bx-ok" x="240" y="384" width="90" height="50" rx="5"/><text class="tc tok" x="285" y="415">no</text>
         <text x="342" y="406">Rejected:</text>
-        <text class="ts" x="342" y="427">one break is not enough</text>
+        <text class="ts" x="342" y="427">one break: not enough</text>
         <text x="16" y="475">forged bundle</text>
         <rect class="bx-bad" x="142" y="444" width="90" height="50" rx="5"/><text class="tc tbad" x="187" y="475">fooled</text>
         <rect class="bx-bad" x="240" y="444" width="90" height="50" rx="5"/><text class="tc tbad" x="285" y="475">fooled</text>
@@ -214,15 +214,15 @@ description: Yugen is the proposed Ycash network upgrade that adds a shielded po
       </svg>
       <figcaption>Defence in depth: a forger must break both systems, not one. Each wallet leaf also carries one proof from each system.</figcaption>
     </figure>
-    <p><strong>What two systems do not protect against.</strong> Both systems prove the same statement, written in the same specification, and both check the same Falcon signature and the same <strong>binding hashes</strong>: the hash functions that fix each coin, its spend tag and the tree of all coins, so that a coin cannot be faked or spent twice. A mistake in those shared parts would reach both. And if the proofs or the binding hashes were broken, a forger could withdraw value that belongs to honest holders, up to the whole pool balance, at once: in one block, with no delay and no way to recall it. Yugen has no pause, freeze or settlement; the only response to a break is a new release. That is why the pool has a cap (<a href="#safety">below</a>).</p>
+    <p><strong>What two systems do not protect against.</strong> Both systems prove the same statement, written in the same specification, and both check the same Falcon signature and the same shared fingerprints (the <strong>binding hashes</strong>): the hash functions that pin down each coin (its commitment), mark it as spent (its nullifier), and record the list of all coins (the note tree), so that a coin cannot be faked or spent twice. A mistake in those shared parts would reach both. And if the proofs or the shared fingerprints were broken, a forger could withdraw value that belongs to honest holders, up to the whole pool balance, at once: in one block, with no delay and no way to recall it. Yugen has no pause, freeze or settlement; the only response to a break is a new release. That is why the pool has a cap (<a href="#safety">below</a>).</p>
 
     <h2 id="network">Why bundling protects the network</h2>
-    <p>Every node keeps a waiting room for transactions that are not yet in a block, called the <strong>mempool</strong>. If every Yugen payment travelled as a 1.41 MB leaf, a few dozen leaves would fill the waiting rooms of the whole network, and anyone could do it on purpose. Flooding a network so that honest users cannot get through is called a <strong>denial-of-service</strong> attack. So Yugen sends payments to a bundler first, and each node limits the room leaves may take.</p>
+    <p>Every node keeps a waiting room for payments that are not yet in a block (developers call it the <strong>mempool</strong>). If every Yugen payment travelled as a 1.41 MB leaf, a few dozen leaves would fill the waiting rooms of the whole network, and anyone could do it on purpose. Flooding a network so that honest users cannot get through is called a <strong>denial-of-service</strong> attack. So Yugen sends payments to a bundler first, and each node limits the room leaves may take.</p>
     <figure class="dgm">
       <svg viewBox="0 0 520 488" role="img" aria-labelledby="dd-t dd-d">
         <title id="dd-t">Why bundling protects the network</title>
-        <desc id="dd-d">Top: each node's mempool gives leaves at most 16 megabytes, which about 11 leaves of 1.41 megabytes fill. A 12th leaf is refused and not kept, and its sender is not banned; it is accepted if it arrives again when there is room. Without the cap, about 56 leaves would fill a default 80 megabyte mempool. Bottom: a block has room for one leaf, which is one payment, while one bundle carries many payments, six in fast testnet block 513,864. Bundles never count against the leaf cap.</desc>
-        <text class="tm" x="16" y="24">LEAF ROOM IN EACH NODE'S MEMPOOL: 16 MB</text>
+        <desc id="dd-d">Top: each node's waiting room gives leaves at most 16 megabytes, which about 11 leaves of 1.41 megabytes fill. A 12th leaf is refused and not kept, and its sender is not banned; it is accepted if it arrives again when there is room. Without the cap, about 56 leaves would fill a node's whole waiting room of 80 megabytes, the default. Bottom: a block has room for one leaf, which is one payment, while one bundle carries many payments, six in fast testnet block 513,864. Bundles never count against the leaf cap.</desc>
+        <text class="tm" x="16" y="24">LEAF ROOM IN EACH WAITING ROOM: 16 MB</text>
         <rect class="bx-sunk" x="16" y="36" width="488" height="56" rx="6"/>
         <g class="fill-pend">
           <rect x="18" y="40" width="40" height="48" rx="3"/><rect x="61" y="40" width="40" height="48" rx="3"/><rect x="104" y="40" width="40" height="48" rx="3"/><rect x="147" y="40" width="40" height="48" rx="3"/><rect x="190" y="40" width="40" height="48" rx="3"/><rect x="233" y="40" width="40" height="48" rx="3"/><rect x="276" y="40" width="40" height="48" rx="3"/><rect x="319" y="40" width="40" height="48" rx="3"/><rect x="362" y="40" width="40" height="48" rx="3"/><rect x="405" y="40" width="40" height="48" rx="3"/><rect x="448" y="40" width="40" height="48" rx="3"/>
@@ -233,7 +233,7 @@ description: Yugen is the proposed Ycash network upgrade that adds a shielded po
         <text x="68" y="144">12th leaf: refused, not kept, not banned;</text>
         <text x="68" y="168">accepted if it arrives again when there is room.</text>
         <text class="ts" x="16" y="198">Without the cap, about 56 leaves would fill</text>
-        <text class="ts" x="16" y="220">a default 80 MB mempool.</text>
+        <text class="ts" x="16" y="220">a whole 80 MB waiting room (the default).</text>
 
         <text class="tm" x="16" y="262">WHAT ONE BLOCK CAN CARRY</text>
         <rect class="bx" x="16" y="274" width="236" height="136" rx="8"/>
@@ -250,16 +250,16 @@ description: Yugen is the proposed Ycash network upgrade that adds a shielded po
         <text class="ts" x="16" y="440">Bundles never count against the leaf cap</text>
         <text class="ts" x="16" y="462">and are never refused by it.</text>
       </svg>
-      <figcaption>The 16 MB leaf cap is a node policy (<code>-yugenleafpoolbytes</code> in <code>ycashd</code>, <code>[yugen] leaf_pool_bytes</code> in Kogany). It is not a consensus rule, and <code>0</code> turns it off.</figcaption>
+      <figcaption>The 16 MB leaf cap is a node policy (<code>-yugenleafpoolbytes</code> in <code>ycashd</code>, <code>[yugen] leaf_pool_bytes</code> in Kogany). It is a setting of each node (node policy), not a rule every node must enforce (not a consensus rule), and <code>0</code> turns it off.</figcaption>
     </figure>
-    <p>A leaf over the cap is treated as a capacity problem, not as a bad transaction: the node does not keep it, but it does not penalise the peer that sent it either, and accepts the leaf if it arrives again when there is room. Miners also prefer a bundle to the single leaves it carries, and bundles travel between nodes together with their proofs, so a miner can mine bundles from its usual node.</p>
+    <p>A leaf over the cap is treated as a capacity problem, not as a bad transaction: the node does not keep it, but it does not penalise the computer that sent it (the peer) either, and accepts the leaf if it arrives again when there is room. Miners also prefer a bundle to the single leaves it carries, and bundles travel between nodes together with their proofs, so a miner can mine bundles from its usual node.</p>
 
     <h2 id="provers">How provers are paid</h2>
-    <p>Making a bundle's proofs takes real computing work, so the people who do it are paid, and the rules of the chain do the paying. Each bundle sets aside a <strong>pot</strong> of at most 60% of its fees. The pot is shared among the bundle's provers, each paid at its own payout address in the block's coinbase. The miner who includes the bundle keeps the rest of the fees. Every node recomputes these payments and rejects a block that gets them wrong.</p>
+    <p>Making a bundle's proofs takes real computing work, so the people who do it are paid, and the rules of the chain do the paying. Each bundle sets aside a <strong>pot</strong> of at most 60% of its fees. The pot is shared among the bundle's provers, each paid at its own payout address in the block's reward transaction (the coinbase). The miner who includes the bundle keeps the rest of the fees. Every node recomputes these payments and rejects a block that gets them wrong.</p>
     <figure class="dgm">
       <svg viewBox="0 0 520 632" role="img" aria-labelledby="dp-t dp-d">
         <title id="dp-t">How provers are paid, with fast testnet block 513,864</title>
-        <desc id="dp-d">The bundle in fast testnet block 513,864 paid 1,533,600 zat in fees. 60 percent, 920,160 zat, formed the provers' pot; the other 40 percent, 613,440 zat, went to the miner. Two provers were paid 920,152 zat together, each at its own payout address in the coinbase; the 8 zat left over stayed with the miner. Then the coinbase rules apply: the payout is a coinbase output, it must wait 100 blocks to mature, and it must be shielded to a Sapling address before it can be spent.</desc>
+        <desc id="dp-d">The bundle in fast testnet block 513,864 paid 1,533,600 zat in fees. 60 percent, 920,160 zat, formed the provers' pot; the other 40 percent, 613,440 zat, went to the miner. Two provers were paid 920,152 zat together, each at its own payout address in the reward transaction; the 8 zat left over stayed with the miner. Then the block-reward rules apply: the payout must wait 100 blocks, and it must be moved to a Sapling address before it can be spent.</desc>
         <defs>
           <marker id="dp-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
         </defs>
@@ -287,53 +287,53 @@ description: Yugen is the proposed Ycash network upgrade that adds a shielded po
         <text class="ts" x="16" y="272">Paid together: 920,152 zat.</text>
         <text class="ts" x="16" y="294">The 8 zat left over stay with the miner.</text>
 
-        <text class="tm" x="16" y="336">THEN THE COINBASE RULES APPLY</text>
+        <text class="tm" x="16" y="336">THEN THE BLOCK-REWARD RULES APPLY</text>
         <rect class="bx" x="16" y="348" width="488" height="62" rx="8"/>
         <text class="tm" x="30" y="374">1</text>
-        <text class="tb" x="56" y="374">In the coinbase</text>
-        <text class="ts" x="56" y="396">one output per payout address</text>
+        <text class="tb" x="56" y="374">In the reward transaction</text>
+        <text class="ts" x="56" y="396">one payment per payout address</text>
         <path class="ln" d="M260 410V428" marker-end="url(#dp-a)"/>
         <rect class="bx" x="16" y="432" width="488" height="62" rx="8"/>
         <text class="tm" x="30" y="458">2</text>
         <text class="tb" x="56" y="458">Wait 100 blocks</text>
-        <text class="ts" x="56" y="480">a coinbase output must mature first</text>
+        <text class="ts" x="56" y="480">as every coinbase output must</text>
         <path class="ln" d="M260 494V512" marker-end="url(#dp-a)"/>
         <rect class="bx-ok" x="16" y="516" width="488" height="62" rx="8"/>
         <text class="tm" x="30" y="542">3</text>
-        <text class="tb" x="56" y="542">Shield it</text>
+        <text class="tb" x="56" y="542">Move it to Sapling</text>
         <text class="ts" x="56" y="564">send it to a Sapling address, then spend</text>
         <text class="ts" x="16" y="600"><tspan class="tm">z_shieldcoinbase</tspan> sweeps many small payouts</text>
         <text class="ts" x="16" y="622">into one transaction.</text>
       </svg>
-      <figcaption>The pot is <code>floor(600 × fees / 1000)</code>: 60% of the fees, rounded down to a whole zat. In block 513,881, a bundle of one transfer paid 255,600 zat in fees, and its prover received 153,359 of a 153,360 zat pot.</figcaption>
+      <figcaption>The pot is 60% of the fees, rounded down to a whole zat: <code>floor(600 × fees / 1000)</code>. In block 513,881, a bundle of one transfer paid 255,600 zat in fees, and its prover received 153,359 of a 153,360 zat pot.</figcaption>
     </figure>
-    <p>Prover pay follows the same rules as every coinbase output, because it is one: it can be spent only after 100 blocks, and it must first be moved into the Sapling shielded pool. Provers are paid per proof they make, at the payout address they gave with their work.</p>
+    <p>Prover pay follows the same rules as every block reward, because it is paid the same way: it can be spent only after 100 blocks, and it must first be moved into the Sapling private pool. Provers are paid per proof they make, at the payout address they gave with their work.</p>
 
     <h2 id="testnet">Tested on the fast testnet</h2>
-    <p>Before the beta6 release was cut, the developers ran it on the fast testnet with a seed node (a public node that new nodes contact first to find others), a bundler, mailbox hosts (servers that hold Yugen address records and the encrypted payment notes that receiving wallets collect), a rented fleet of provers, and a wallet sending through the public bundler:</p>
+    <p>Before cutting the beta6 release, the developers ran its release candidate on the fast testnet with a seed node (a public node that new nodes contact first to find others), a bundler, mailbox hosts (servers that hold Yugen address records and the encrypted payment notes that receiving wallets collect), a rented fleet of provers, and a wallet sending through the public bundler:</p>
     <ul>
       <li><strong>Block 513,864: one bundle, no leaf.</strong> Three Yugen transfers and three deposits from the wallet travelled in a single bundle (6 records, fees 1,533,600 zat). No leaf reached the mempool.</li>
-      <li><strong>Provers paid on chain.</strong> Two provers were paid at their own payout addresses in that block's coinbase: 920,152 zat of the 920,160 zat pot.</li>
+      <li><strong>Provers paid on chain.</strong> Two provers were paid at their own payout addresses in that block's reward transaction: 920,152 zat of the 920,160 zat pot.</li>
       <li><strong>Block 513,881: a lone transfer.</strong> On a quiet network a single transfer was still carried as a bundle of one (fees 255,600 zat; its prover was paid 153,359 of a 153,360 zat pot).</li>
-      <li><strong>Both node lines agree.</strong> <code>koganyd</code> v1.8.0-ycash.beta6 followed the same chain as <code>ycashd</code> 6.24.0-beta6 and reported the same block hashes at both heights.</li>
+      <li><strong>Both node programs agree.</strong> The beta6 builds of <code>koganyd</code> and <code>ycashd</code> followed the same chain and reported the same block IDs (block hashes) at both heights.</li>
     </ul>
 
     <h2 id="safety">What the rules guarantee, and what they do not</h2>
     <p>Yugen's rules guarantee three things:</p>
     <ul>
-      <li><strong>The pool cannot pay out more than was paid in.</strong> Its balance never goes below zero. This check is called the turnstile.</li>
+      <li><strong>The pool cannot pay out more than was paid in.</strong> Its balance never goes below zero. Developers call this check the turnstile.</li>
       <li><strong>The rest of the supply is safe, whatever happens inside the pool.</strong> A break of Yugen's proofs cannot create YEC outside the pool or take YEC from another pool.</li>
-      <li><strong>The amount at risk is bounded.</strong> The pool holds at most its cap, 1,000,000 YEC on every network from activation, and never more than users chose to deposit. A deposit that would take the pool over the cap is refused. A withdrawal never is.</li>
+      <li><strong>The amount at risk is bounded.</strong> The pool holds at most its cap, 1,000,000 YEC on every network from activation, and never more than users chose to deposit. A deposit that would take the pool over the cap is not let in. A withdrawal is never held back by the cap.</li>
     </ul>
-    <p>They do <strong>not</strong> protect any one holder against broken cryptography. If the proof systems or the binding hashes were broken, a holder's funds in Yugen would be at risk up to their full amount. The cap limits the total at risk, not each holder's share.</p>
-    <p>Moving value out of Yugen is unrestricted: a withdrawal of any amount up to the pool balance is valid, with no limit, no lock and no wait beyond the 16-block anchor grid (a spend refers to the chain at a block on a grid of every 16th block, so a coin just received can wait up to 16 blocks). It still pays a fee, like any transaction. Users move value out of Yugen as freely as out of Sapling.</p>
+    <p>They do <strong>not</strong> protect any one holder against broken cryptography. If the checking methods or the shared fingerprints were broken, a holder's funds in Yugen would be at risk up to their full amount. The cap limits the total at risk, not each holder's share.</p>
+    <p>Moving value out of Yugen is unrestricted: a withdrawal of any amount up to the pool balance is valid, with no limit, no lock and no waiting period. The one short wait is technical: a Yugen payment points back to a recent checkpoint of the chain (its anchor), and checkpoints come every 16 blocks (the anchor grid), so a coin just received can wait up to 16 blocks before it moves again. It still pays a fee, like any transaction. Users move value out of Yugen as freely as out of Sapling.</p>
 
     <h2 id="status">Status</h2>
     <div class="table-wrap"><table>
       <thead><tr><th>Network</th><th>Yugen</th></tr></thead>
       <tbody>
         <tr><td>Fast testnet (<code>testnet-yb-fast</code>)</td><td><span class="tag ok">Live</span> since height 513,488</td></tr>
-        <tr><td>Regtest, devnet</td><td><span class="tag ok">Active</span> at the height you choose (<code>-nuparams=59474e30:&lt;h&gt;</code>)</td></tr>
+        <tr><td>Private test networks (regtest, devnet)</td><td><span class="tag ok">Active</span> at the height you choose (<code>-nuparams=59474e30:&lt;h&gt;</code>)</td></tr>
         <tr><td>Normal testnet</td><td><span class="tag">No height</span></td></tr>
         <tr><td>Mainnet</td><td><span class="tag">Not scheduled</span> No activation height is set.</td></tr>
       </tbody>
@@ -341,8 +341,9 @@ description: Yugen is the proposed Ycash network upgrade that adds a shielded po
 
     <h2 id="try">Try it</h2>
     <ul>
-      <li><strong><code>ycashd</code> 6.24.0-beta6.</strong> Set a bundler in <code>ycash.conf</code>: <code class="wrap">yugenbundler=https://fastnet-bundler.ycash.team/wallet</code>. YecWallet reaches the bundler through its bundled <code>ycashd</code> the same way. A fast-testnet node that checks Yugen blocks also needs System B's verifier (<code>b2verify</code>, in every package, with <code>-yugenb2verify</code>) and its verifying plan (<code>-yugenbplan</code>, a separate download of about 6.9 GB).</li>
-      <li><strong><code>koganyd</code> v1.8.0-ycash.beta6</strong> checks Yugen blocks with its own verifier and needs no <code>b2verify</code>. It has no wallet: pair it with <a href="/yewd/"><code>yewd</code></a>, built from source, started with <code class="wrap">-yugenbundler=https://fastnet-bundler.ycash.team/wallet</code>.</li>
+      <li><strong><code>ycashd</code> 6.24.0-beta6</strong> (release candidate, not published yet). Set a bundler in <code>ycash.conf</code>: <code class="wrap">yugenbundler=https://fastnet-bundler.ycash.team/wallet</code>. YecWallet reaches the bundler through its bundled <code>ycashd</code> the same way. A fast-testnet node that checks Yugen blocks also needs System B's verifier (<code>b2verify</code>, in every package, with <code>-yugenb2verify</code>) and its verifying plan (<code>-yugenbplan</code>, a separate download of about 6.9 GB).</li>
+      <li><strong><code>koganyd</code> v1.8.0-ycash.beta6</strong> (not published yet) checks Yugen blocks with its own verifier and needs no <code>b2verify</code>. It has no wallet: pair it with <a href="/yewd/"><code>yewd</code></a>, built from source, started with <code class="wrap">-yugenbundler=https://fastnet-bundler.ycash.team/wallet</code>.</li>
+      <li>The published <code>ycashd</code> 6.23.0-beta5 runs Yugen but has no bundler setting: it ignores <code>yugenbundler</code> and sends Yugen transfers as leaves.</li>
       <li>Follow a send with <code>yugen_depositstatus</code>. It shows the route a send took and, for the fallback, why.</li>
     </ul>
     <p>The release notes list what each build does not do yet. Among them: a deposit mined inside a bundle does not yet show in the wallet's balance, and the packaged wallet engine reaches the Yugen mailbox hosts over HTTP only, so receiving Yugen transfers needs a local HTTPS forwarder.</p>
