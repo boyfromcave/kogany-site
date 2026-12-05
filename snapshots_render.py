@@ -39,7 +39,7 @@ def valid(fam, m, height=None):
     if m is None:
         return False
     mode = m.get("storage_mode") or "archive"
-    ok = (isinstance(m, dict) and m.get("format") in fam["formats"] and m.get("network") == "main"
+    ok = (isinstance(m, dict) and m.get("format") in fam["formats"] and m.get("network") == fam.get("network", "main")
           and isinstance(m.get("height"), int) and isinstance(m.get("tarball"), str)
           and isinstance(m.get("sha256"), str) and len(m["sha256"]) == 64
           and (height is None or m["height"] == height)
@@ -197,6 +197,12 @@ def commands(cfg, data, fam):
                   f'{k("else")}',
                   '  CONF=${XDG_CONFIG_HOME:-$HOME/.config}/kogany.toml; CACHE=${XDG_CACHE_HOME:-$HOME/.cache}/kogany',
                   f'{k("fi")}', ""]
+    if fam.get("kogany_conf"):
+        lines += [c(f"# {next(n)} · {fam['kogany_conf_comment']} (this replaces any existing kogany.toml)"),
+                  f'{k("mkdir")} -p "$({k("dirname")} "$CONF")"',
+                  f'{k("cat")} &gt; "$CONF" &lt;&lt;{s(chr(39) + "EOF" + chr(39))}',
+                  *[html.escape(x) for x in fam["kogany_conf"]],
+                  "EOF", ""]
     if fid == "pruned":
         lines += [c(f"# {next(n)} · run in pruned storage mode (one-way; this replaces any existing kogany.toml)"),
                   f'{k("mkdir")} -p "$({k("dirname")} "$CONF")"',
@@ -216,17 +222,20 @@ def commands(cfg, data, fam):
               f'{k("shasum")} -a 256 -c SHA256SUMS', ""]
     if fam["node"] == "kogany":
         lines += [c(f"# {next(n)} · replace the state"),
-                  f'{k("rm")} -rf "$CACHE/state" "$CACHE/non_finalized_state"',
+                  (f'{k("rm")} -rf "$CACHE/state" "$CACHE/non_finalized_state"' if fam.get("kogany_dir", "mainnet") == "mainnet" else
+                   f'{k("rm")} -rf "$CACHE"/state/v*/{fam["kogany_dir"]} "$CACHE/non_finalized_state/{fam["kogany_dir"]}"   '
+                   f'{c("# this network only; a mainnet state beside it stays")}'),
                   f'{k("mkdir")} -p "$CACHE" && {k("tar")} -xzf $T -C "$CACHE"',
-                  f'{k("cat")} "$CACHE/state/v30/mainnet/version"   {c("# must be 30.2.0 (koganyd beta3 or later upgrades it at the first start)")}', "",
-                  c(f"# {next(n)} · start — after the one-time format upgrade the node resumes from block $H, not genesis"),
+                  f'{k("cat")} "$CACHE/state/v30/{fam.get("kogany_dir", "mainnet")}/version"   '
+                  f'{c("# " + fam.get("version_note", "must be 30.2.0 (koganyd beta3 or later upgrades it at the first start)"))}', "",
+                  c(f"# {next(n)} · start — " + fam.get("start_note", "after the one-time format upgrade the node resumes from block $H, not genesis")),
                   f'{k("koganyd")} start']
     else:
         lines += [c(f"# {next(n)} · restore into a datadir with no blocks/ or chainstate/"),
                   f'{k("mkdir")} -p ~/.ycash && {k("tar")} -xzf $T -C ~/.ycash --strip-components=1', ""]
         if fam.get("conf"):
             flags = "\\n".join(fam["conf"]) + "\\n"
-            lines += [c(f"# {next(n)} · this datadir holds the indexes: the node must run with these flags"),
+            lines += [c(f"# {next(n)} · " + fam.get("conf_comment", "this datadir holds the indexes: the node must run with these flags")),
                       f'{k("printf")} {s(chr(39) + flags + chr(39))} &gt;&gt; ~/.ycash/ycash.conf', ""]
         lines += [c(f"# {next(n)} · start, then compare block $H with the manifest's blockhash"),
                   f'{k("ycashd")} -datadir=$HOME/.ycash -daemon',
@@ -249,18 +258,22 @@ def ycashd_commands(fam, base, key, now, first):
         flags = "\\n".join(fam["conf"]) + "\\n"
         conf = [f'{k("mkdir")} -p ~/.ycash && {k("printf")} {s(chr(39) + flags + chr(39))} &gt;&gt; ~/.ycash/ycash.conf']
     source = base + "/" + fam["latest"].rsplit("/", 1)[0] + "/"
+    net = fam.get("network", "main")
+    # mainnet's files sit at the datadir's root; a testnet's in its own subdirectory, as in the bundle
+    strip = " --strip-components=1" if net == "main" else ""
 
     n = iter(range(first, first + 9))
     auto = [c("# with ycash-bootstrap: it is not in the release packages; it is contrib/bootstrap/ in the ycash6 source"),
             c("#   (tag v6.24.0-beta6) and on PATH in the ycashd image"),
             c("# it checks the signature and every part before use and needs the datadir plus one part (1 GiB) and 1 GiB of working space;"),
-            c("#   with ycashd and ycash-cli on PATH (or --ycashd and --cli) it also checks the node's state at the height against the statement"),
-            c("# use its copy from 6.23.0-beta4 or later: 6.22.0-beta3's refuses every mainnet restore with the node check"),
-            c("#   (vault_statehash; fixed by ycash6 #139)"), ""]
+            c("#   with ycashd and ycash-cli on PATH (or --ycashd and --cli) it also checks the node's state at the height against the statement")]
+    auto += [c("# " + x) for x in fam.get("bootstrap_notes", [
+        "use its copy from 6.23.0-beta4 or later: 6.22.0-beta3's refuses every mainnet restore with the node check",
+        "  (vault_statehash; fixed by ycash6 #139)"])] + [""]
     if conf:
-        auto += [c(f"# {next(n)} · this datadir holds the indexes: the node must run with these flags"), *conf, ""]
+        auto += [c(f"# {next(n)} · " + fam.get("conf_comment", "this datadir holds the indexes: the node must run with these flags")), *conf, ""]
     auto += [c(f"# {next(n)} · restore into a datadir with no blocks/ or chainstate/ ({now})"),
-             f'{k("ycash-bootstrap")} --network main --datadir ~/.ycash --source {s(source)}', "",
+             f'{k("ycash-bootstrap")} --network {net} --datadir ~/.ycash{"" if net == "main" else " --state"} --source {s(source)}', "",
              c(f"# {next(n)} · start: it carries on from the snapshot's height"),
              f'{k("ycashd")} -datadir=$HOME/.ycash -daemon',
              c("# without the node check: compare ycash-cli getblockhash at the snapshot's height with the manifest's blockhash")]
@@ -280,9 +293,9 @@ def ycashd_commands(fam, base, key, now, first):
             c("#   join the parts and restore, into a datadir with no blocks/ or chainstate/ (a failed check stops the chain)"),
             f'{k("minisign")} -Vm SHA256SUMS -P {s(key)} && \\',
             f'  {k("shasum")} -a 256 -c SHA256SUMS && \\',
-            f'  {k("mkdir")} -p ~/.ycash && {k("cat")} $P | {k("tar")} -xzf - -C ~/.ycash --strip-components=1', ""]
+            f'  {k("mkdir")} -p ~/.ycash && {k("cat")} $P | {k("tar")} -xzf - -C ~/.ycash{strip}', ""]
     if conf:
-        hand += [c(f"# {next(n)} · this datadir holds the indexes: the node must run with these flags"), *conf, ""]
+        hand += [c(f"# {next(n)} · " + fam.get("conf_comment", "this datadir holds the indexes: the node must run with these flags")), *conf, ""]
     hand += [c(f"# {next(n)} · start, then compare block $H with the manifest's blockhash"),
              f'{k("ycashd")} -datadir=$HOME/.ycash -daemon',
              f'{k("ycash-cli")} -datadir=$HOME/.ycash getblockhash $H; {k("jq")} -r .blockhash manifest.json']
