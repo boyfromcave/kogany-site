@@ -23,7 +23,7 @@ description: How the Ycash vault upgrade lets a transparent address be owned by 
     <h3>What stays classical</h3>
     <ul>
       <li><strong>Existing transparent addresses</strong> (<code>s1…</code> on mainnet) keep their secp256k1 keys. Coins are protected only once they are moved to a post-quantum address.</li>
-      <li><strong>The Sapling shielded pool</strong> is unchanged. Its spend authority and proof system are not post-quantum, and its privacy depends on the address staying secret. Post-quantum shielded payments have their own pool, Yugen (<a href="#shielded">below</a>), so Sapling coins are protected once they are moved there.</li>
+      <li><strong>The Sapling shielded pool</strong> is unchanged. Its spend authority and proof system are not post-quantum, and its privacy depends on the address staying secret. Post-quantum shielded payments have their own pool, Yugen (<a href="#shielded">below</a>), so coins moved there get post-quantum protection from then on. Their earlier Sapling history stays as exposed as before, and in Yugen they take on Yugen's own risk: if its cryptography were broken, they could be lost.</li>
       <li><strong>Attestor sets and bridge guardians</strong> still sign with secp256k1. If those keys were ever broken, the vault owner's post-quantum recovery path is the backstop.</li>
       <li><strong>The server side of a hybrid YED payment channel</strong> (client post-quantum, server ECDSA) is only as strong as secp256k1. Servers are told to settle channels promptly.</li>
     </ul>
@@ -33,11 +33,11 @@ description: How the Ycash vault upgrade lets a transparent address be owned by 
     <div class="table-wrap"><table>
       <thead><tr><th></th><th>Post-quantum address (this page)</th><th>Yugen</th></tr></thead>
       <tbody>
-        <tr><td>What others see</td><td>Addresses and amounts, as for any transparent coin</td><td>That a valid payment happened, not who paid whom or how much</td></tr>
+        <tr><td>What others see</td><td>Addresses and amounts, as for any transparent coin</td><td>For payments within Yugen: that a valid payment happened, not who paid whom or how much. Deposit and withdrawal amounts are public.</td></tr>
         <tr><td>Spending key</td><td>FN-DSA-512 or SLH-DSA, checked in the script</td><td>Falcon-512, checked inside the proof</td></tr>
         <tr><td>Payment details to the receiver</td><td>None: nothing is encrypted</td><td>Encrypted with ML-KEM-1024</td></tr>
         <tr><td>Proofs</td><td>None needed</td><td>Two independent proof systems, both must accept</td></tr>
-        <tr><td>Network upgrade · branch ID</td><td>Vault · <code>6d5b7a31</code></td><td>Yugen · <code>59474e30</code></td></tr>
+        <tr><td>Network upgrade · branch ID (the number that names its rules)</td><td>Vault · <code>6d5b7a31</code></td><td>Yugen · <code>59474e30</code></td></tr>
         <tr><td>Fast testnet</td><td>Since height 510,400</td><td>Since height 513,488</td></tr>
         <tr><td>Mainnet</td><td>No activation height</td><td>No activation height</td></tr>
       </tbody>
