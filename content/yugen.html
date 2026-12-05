@@ -173,7 +173,7 @@ description: Yugen is the proposed Ycash network upgrade that adds a shielded po
     <figure class="dgm">
       <svg viewBox="0 0 520 506" role="img" aria-labelledby="ds-t ds-d">
         <title id="ds-t">System A and System B: both must accept</title>
-        <desc id="ds-d">A bundle with its two proofs goes to two independent checkers, System A (leanVM) and System B (Binius64). The node accepts only if both say yes. A table shows three cases, by input. An honest bundle: both say yes, accepted. A forged bundle that fools System A while System B says no: rejected, because one broken system is not enough. A forged bundle that fools both systems: accepted, which is why an attacker would have to break both.</desc>
+        <desc id="ds-d">A bundle with its two proofs goes to two independent checkers, System A (leanVM) and System B (Binius64). The node accepts only if both say yes. A table shows three cases, by input. An honest bundle: both say yes, accepted. A forged bundle that fools System A while System B says no: rejected, because one broken system is not enough. A forged bundle that fools System B while System A says no: also rejected. Only a forger who broke both systems at once could get a bundle through, which is why there are two.</desc>
         <defs>
           <marker id="ds-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
         </defs>
@@ -208,12 +208,12 @@ description: Yugen is the proposed Ycash network upgrade that adds a shielded po
         <text x="342" y="406">Rejected:</text>
         <text class="ts" x="342" y="427">one break: not enough</text>
         <text x="16" y="475">forged bundle</text>
-        <rect class="bx-bad" x="142" y="444" width="90" height="50" rx="5"/><text class="tc tbad" x="187" y="475">fooled</text>
+        <rect class="bx-ok" x="142" y="444" width="90" height="50" rx="5"/><text class="tc tok" x="187" y="475">no</text>
         <rect class="bx-bad" x="240" y="444" width="90" height="50" rx="5"/><text class="tc tbad" x="285" y="475">fooled</text>
-        <text x="342" y="466">Accepted:</text>
-        <text class="ts" x="342" y="487">both had to break</text>
+        <text x="342" y="466">Rejected:</text>
+        <text class="ts" x="342" y="487">one break: not enough</text>
       </svg>
-      <figcaption>Defence in depth: a forger must break both systems, not one. Each wallet leaf also carries one proof from each system.</figcaption>
+      <figcaption>Defence in depth: a forgery that fools one system is rejected by the other. Only breaking both systems at once could get a forged bundle through. Each wallet leaf also carries one proof from each system.</figcaption>
     </figure>
     <p><strong>What two systems do not protect against.</strong> Both systems prove the same statement, written in the same specification, and both check the same Falcon signature and the same shared fingerprints (the <strong>binding hashes</strong>): the hash functions that pin down each coin (its commitment), mark it as spent (its nullifier), and record the list of all coins (the note tree), so that a coin cannot be faked or spent twice. A mistake in those shared parts would reach both. And if the proofs or the shared fingerprints were broken, a forger could withdraw value that belongs to honest holders, up to the whole pool balance, at once: in one block, with no delay and no way to recall it. Yugen has no pause, freeze or settlement; the only response to a break is a new release. That is why the pool has a cap (<a href="#safety">below</a>).</p>
 
