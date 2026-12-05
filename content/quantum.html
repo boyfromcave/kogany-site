@@ -1,12 +1,13 @@
 <!--
 title: Post-quantum addresses
-description: How the Ycash vault upgrade lets a transparent address be owned by an FN-DSA-512 (Falcon) or SLH-DSA key, what stays classical, and its status on the fast testnet.
+description: How the Ycash vault upgrade lets a transparent address be owned by an FN-DSA-512 (Falcon) or SLH-DSA key, how Yugen brings post-quantum security to shielded payments, what stays classical, and the status on the fast testnet.
 -->
 <div class="container">
   <header class="page-head">
     <p class="eyebrow">Vault network upgrade</p>
     <h1>Post-quantum addresses</h1>
     <p class="lede">After the vault upgrade, a Ycash address can be controlled by a post-quantum signature key instead of a secp256k1 (ECDSA) key. This works today on the public fast testnet. Mainnet has no activation height yet.</p>
+    <p class="lede">Shielded payments can be post-quantum too: <a href="/yugen/">Yugen</a>, a separate network upgrade, adds a post-quantum shielded pool, live on the fast testnet since block 513,488.</p>
   </header>
   <div class="column prose section-end">
     <div class="notice"><p><strong>Testnet only, beta software.</strong> The vault upgrade is active on the fast testnet (<code>testnet-yb-fast</code>) from height 510,400, and on regtest at a height you choose. No mainnet activation height is set. The vault upgrade and Ycash Yellowback (YED) are proposals and have not been adopted by the Ycash Foundation. They have had internal reviews only. No third-party audit has been done yet (<a href="#reviews">reviews</a>).</p></div>
@@ -22,10 +23,26 @@ description: How the Ycash vault upgrade lets a transparent address be owned by 
     <h3>What stays classical</h3>
     <ul>
       <li><strong>Existing transparent addresses</strong> (<code>s1…</code> on mainnet) keep their secp256k1 keys. Coins are protected only once they are moved to a post-quantum address.</li>
-      <li><strong>The Sapling shielded pool</strong> is unchanged. Its spend authority and proof system are not post-quantum, and its privacy depends on the address staying secret. The upgrade plan leaves the shielded pool to separate future work: Ycash would adopt Zcash's post-quantum pool on the 6.x node line once Zcash ships one.</li>
+      <li><strong>The Sapling shielded pool</strong> is unchanged. Its spend authority and proof system are not post-quantum, and its privacy depends on the address staying secret. Post-quantum shielded payments have their own pool, Yugen (<a href="#shielded">below</a>), so coins moved there get post-quantum protection from then on. Their earlier Sapling history stays as exposed as before, and in Yugen they take on Yugen's own risk: if its cryptography were broken, they could be lost.</li>
       <li><strong>Attestor sets and bridge guardians</strong> still sign with secp256k1. If those keys were ever broken, the vault owner's post-quantum recovery path is the backstop.</li>
       <li><strong>The server side of a hybrid YED payment channel</strong> (client post-quantum, server ECDSA) is only as strong as secp256k1. Servers are told to settle channels promptly.</li>
     </ul>
+
+    <h2 id="shielded">Shielded and post-quantum: Yugen</h2>
+    <p>Post-quantum addresses protect the <em>key</em> of a transparent coin, but a transparent payment is public: anyone can see the addresses and the amounts. <a href="/yugen/">Yugen</a> is a second network upgrade that adds a shielded pool beside Sapling, where payments are private and the keys, the encryption and the proofs are built to resist a quantum computer.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th></th><th>Post-quantum address (this page)</th><th>Yugen</th></tr></thead>
+      <tbody>
+        <tr><td>What others see</td><td>Addresses and amounts, as for any transparent coin</td><td>For payments within Yugen: that a valid payment happened, not who paid whom or how much. Deposit and withdrawal amounts are public.</td></tr>
+        <tr><td>Spending key</td><td>FN-DSA-512 or SLH-DSA, checked in the script</td><td>Falcon-512, checked inside the proof</td></tr>
+        <tr><td>Payment details to the receiver</td><td>None: nothing is encrypted</td><td>Encrypted with ML-KEM-1024</td></tr>
+        <tr><td>Proofs</td><td>None needed</td><td>Two independent proof systems, both must accept</td></tr>
+        <tr><td>Network upgrade · branch ID (the number that names its rules)</td><td>Vault · <code>6d5b7a31</code></td><td>Yugen · <code>59474e30</code></td></tr>
+        <tr><td>Fast testnet</td><td>Since height 510,400</td><td>Since height 513,488</td></tr>
+        <tr><td>Mainnet</td><td>No activation height</td><td>No activation height</td></tr>
+      </tbody>
+    </table></div>
+    <p>How a Yugen payment travels, what leaves, bundles and provers are, and why two proof systems are checked: <a href="/yugen/">the Yugen page</a>.</p>
 
     <h2 id="schemes">Two signature schemes</h2>
     <p>Both schemes are at NIST security category 1 (comparable to AES-128). The larger category-5 variants were rejected because of their size: Falcon-1024 does not fit the standard scriptSig limit, and an SLH-DSA-256s signature is 29.8 KB. Ycash uses two schemes because each covers the other's weakness. FN-DSA-512 is small and fast, so it suits keys that sign often. SLH-DSA relies only on hash functions and has a final standard, so it suits keys that sign rarely but guard the most value.</p>
@@ -138,7 +155,7 @@ description: How the Ycash vault upgrade lets a transparent address be owned by 
       <li>Specifications: <a href="https://github.com/boyfromcave/yellowback/blob/upgrade/vault/docs/plans/yellowback-quantum-plan.md">post-quantum plan</a> · <a href="https://github.com/boyfromcave/yellowback/blob/upgrade/vault/docs/plans/yellowback-quantum-spec.md">byte layouts and address encoding</a> · <a href="https://github.com/boyfromcave/yellowback/blob/upgrade/vault/docs/plans/yellowback-quantum-fees-spec.md">fee structure</a></li>
       <li>Implementation: <a href="https://github.com/boyfromcave/ycash6/blob/upgrade/vault/src/crypto/pq/README.md">the vendored libraries, patches and test vectors</a> · <a href="https://github.com/boyfromcave/ycash6/blob/upgrade/vault/doc/vault-rpc.md">vault RPCs</a> · <a href="https://github.com/boyfromcave/ycash-dd/blob/upgrade/vault/doc/yellowback-pq-dos.md">denial-of-service measurement</a> · <a href="https://github.com/boyfromcave/ycash6/blob/v6.22.0-beta3/doc/release-notes/release-notes-6.22.0-beta3.md">6.22.0-beta3 release notes</a> · <a href="https://github.com/boyfromcave/ycash6/blob/v6.22.0-beta2/doc/release-notes/release-notes-6.22.0-beta2.md">6.22.0-beta2 release notes</a></li>
       <li>Review: <a href="https://github.com/boyfromcave/yellowback/blob/upgrade/vault/docs/audits/yellowback-falcon-consensus-audit-20261010.md">Falcon-512 consensus audit</a> · <a href="/yellowback/audits/">all audits</a></li>
-      <li>On this site: <a href="/vault/">vault dashboard</a> · <a href="/download/">download</a> · <a href="/announcements/post-quantum-vaults/">Vaults are post-quantum from day one</a></li>
+      <li>On this site: <a href="/yugen/">Yugen, the post-quantum shielded pool</a> · <a href="/vault/">vault dashboard</a> · <a href="/download/">download</a> · <a href="/announcements/post-quantum-vaults/">Vaults are post-quantum from day one</a></li>
     </ul>
   </div>
 </div>

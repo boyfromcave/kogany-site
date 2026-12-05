@@ -1,0 +1,357 @@
+<!--
+title: Yugen, the post-quantum shielded pool
+description: Yugen is the proposed Ycash network upgrade that adds a shielded pool built to resist quantum computers. How a Yugen payment travels, what leaves, bundles, bundlers and provers are, and its status on the fast testnet.
+-->
+<div class="container">
+  <header class="page-head">
+    <p class="eyebrow">Network upgrade · fast testnet</p>
+    <h1>Yugen</h1>
+    <p class="lede">Yugen is a new shielded pool for Ycash: a place where payments are private and where the keys, the encryption and the proofs are built to resist a future quantum computer. It runs today on the public fast testnet. Mainnet has no activation height.</p>
+  </header>
+  <div class="column prose section-end">
+    <div class="notice"><p><strong>Testnet only, beta software.</strong> Yugen is active on the fast testnet (<code>testnet-yb-fast</code>) from height 513,488, and on regtest at a height you choose. Mainnet and the normal testnet have no Yugen height, and no date is promised. Yugen, the vault upgrade and Ycash Yellowback (YED) are proposals: they have not been adopted by the Ycash Foundation and have not been audited.</p></div>
+
+    <h2 id="what">What Yugen is</h2>
+    <p>Ycash already has a shielded pool, Sapling. A <strong>shielded pool</strong> is the part of the chain where payments are encrypted: the chain records that a valid payment happened, but not who paid whom or how much. Sapling's math rests on elliptic curves. A large enough quantum computer could break that math. Such a machine does not exist today, but the chain keeps everything forever.</p>
+    <p>Yugen is a second shielded pool, beside Sapling, built without that weakness:</p>
+    <ul>
+      <li><strong>Spending</strong> is authorised with a Falcon-512 signature, a post-quantum signature scheme. The signature is checked inside the proof instead of being published on the chain.</li>
+      <li><strong>Encryption</strong> of the payment details sent to the receiver uses ML-KEM-1024, a post-quantum key exchange standardized by NIST.</li>
+      <li><strong>Proofs</strong> come from two separate proof systems, both built from hash functions rather than elliptic curves (<a href="#two-systems">below</a>).</li>
+    </ul>
+    <p>Yugen is a <strong>network upgrade</strong>: new rules that every full node checks from an activation height on. Its <strong>branch ID</strong>, the number that names this set of rules and that every Yugen transaction signs, is <code>0x59474e30</code>. Both node lines implement it, <code>ycashd</code> 6.24.0-beta6 and <code>koganyd</code> v1.8.0-ycash.beta6, and on the fast testnet they agree block for block.</p>
+
+    <h2 id="words">Words you will meet</h2>
+    <dl class="terms">
+      <dt>Proof</dt>
+      <dd>A short piece of data that convinces anyone a statement is true without showing the secrets behind it. Here the statement is "this payment follows the rules": the sender owns the coins, no coin is spent twice, and no value is created.</dd>
+      <dt>Proof system</dt>
+      <dd>A method, with its own math and its own code, for making and checking proofs. Yugen uses two: System A (leanVM) and System B (Binius64).</dd>
+      <dt>Leaf</dt>
+      <dd>One Yugen payment as the wallet builds it: the payment record plus two wallet proofs, one per proof system. A leaf is about 1.41 MB, so it is big.</dd>
+      <dt>Bundle</dt>
+      <dd>One transaction that carries many payments under just two proofs, one per proof system. The wallet proofs are checked inside the bundle proofs, so they do not go into the block.</dd>
+      <dt>Bundler</dt>
+      <dd>A service that collects leaves from wallets, checks each one with its node, and organises them into a bundle. The fast testnet's public bundler is <code class="wrap">https://fastnet-bundler.ycash.team/wallet</code>.</dd>
+      <dt>Prover</dt>
+      <dd>A computer that does the heavy work of making a bundle's proofs. Provers are paid on chain from the bundle's fees.</dd>
+      <dt>Miner, block, coinbase</dt>
+      <dd>A miner puts transactions into a block. The <strong>coinbase</strong> is the first transaction of every block: it pays the miner, and in Yugen it also pays the provers.</dd>
+      <dt>Deposit, transfer, withdrawal</dt>
+      <dd>Moving coins into Yugen (from Sapling or a transparent address), within Yugen, and out of Yugen again.</dd>
+      <dt>zat</dt>
+      <dd>The smallest unit of YEC: 1 YEC is 100,000,000 zat.</dd>
+    </dl>
+
+    <h2 id="journey">The life of a Yugen payment</h2>
+    <p>Think of a leaf as a letter that comes with two thick certificates proving it is genuine. Sending every letter on its own, certificates and all, would clog the post. So the wallet hands its letter to a <strong>bundler</strong>, which acts like a post office: it gathers many letters into one sack, and <strong>provers</strong> write two certificates that cover the whole sack. The miner then carries one light sack instead of many heavy letters.</p>
+    <figure class="dgm">
+      <svg viewBox="0 0 520 700" role="img" aria-labelledby="dj-t dj-d">
+        <title id="dj-t">The life of a Yugen payment</title>
+        <desc id="dj-d">Six steps from top to bottom. 1, the wallet builds the payment as a leaf with its two wallet proofs. 2, it sends the leaf to a bundler, which collects many leaves and checks each with its node. 3, the bundler hands out proof tasks to provers, who prove the bundle with two proofs, one per proof system. 4, the bundle is one small transaction plus two proofs, relayed to nodes. 5, a miner puts the bundle in a block and pays the provers in the coinbase. 6, every node checks both proofs. On the right, a dashed exception path: only if no bundler answers, the bundler drops the send, or it is not mined within 8 blocks, the wallet broadcasts the leaf itself, once, and it can go straight to a miner.</desc>
+        <defs>
+          <marker id="dj-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+          <marker id="dj-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="ah-pend" d="M0 0L10 5L0 10z"/></marker>
+        </defs>
+        <rect class="bx" x="16" y="16" width="316" height="88" rx="8"/>
+        <text class="tm" x="30" y="41">1 · YOUR WALLET</text>
+        <text class="tb" x="30" y="69">Builds the payment as a leaf</text>
+        <text class="ts" x="30" y="92">the record plus two wallet proofs</text>
+        <path class="ln" d="M150 104V128" marker-end="url(#dj-a)"/>
+        <text class="ts" x="162" y="123">sends the leaf</text>
+
+        <rect class="bx" x="16" y="132" width="316" height="88" rx="8"/>
+        <text class="tm" x="30" y="157">2 · BUNDLER</text>
+        <text class="tb" x="30" y="185">Collects many leaves</text>
+        <text class="ts" x="30" y="208">and checks each one with its node</text>
+        <path class="ln" d="M150 220V244" marker-end="url(#dj-a)"/>
+        <text class="ts" x="162" y="239">hands out proof tasks</text>
+
+        <rect class="bx" x="16" y="248" width="316" height="88" rx="8"/>
+        <text class="tm" x="30" y="273">3 · PROVERS</text>
+        <text class="tb" x="30" y="301">Prove the whole bundle</text>
+        <text class="ts" x="30" y="324">two proofs, one per proof system</text>
+        <path class="ln" d="M150 336V360" marker-end="url(#dj-a)"/>
+        <text class="ts" x="162" y="355">return the proofs</text>
+
+        <rect class="bx-acc" x="16" y="364" width="316" height="88" rx="8"/>
+        <text class="tm" x="30" y="389">4 · BUNDLE</text>
+        <text class="tb" x="30" y="417">One small transaction</text>
+        <text class="ts" x="30" y="440">plus its two proofs, relayed to nodes</text>
+        <path class="ln" d="M150 452V476" marker-end="url(#dj-a)"/>
+        <text class="ts" x="162" y="471">reaches a miner</text>
+
+        <rect class="bx" x="16" y="480" width="316" height="88" rx="8"/>
+        <text class="tm" x="30" y="505">5 · MINER</text>
+        <text class="tb" x="30" y="533">Puts the bundle in a block</text>
+        <text class="ts" x="30" y="556">and pays the provers in the coinbase</text>
+        <path class="ln" d="M150 568V592" marker-end="url(#dj-a)"/>
+        <text class="ts" x="162" y="587">mined</text>
+
+        <rect class="bx-ok" x="16" y="596" width="316" height="88" rx="8"/>
+        <text class="tm" x="30" y="621">6 · BLOCK</text>
+        <text class="tb" x="30" y="649">Every node checks both proofs</text>
+        <text class="ts" x="30" y="672">the payment is done</text>
+
+        <path class="ln-pend" d="M332 60H428V196" marker-end="url(#dj-p)"/>
+        <rect class="bx-pend" x="348" y="200" width="160" height="284" rx="8"/>
+        <text class="tm" x="360" y="226">EXCEPTION</text>
+        <text class="tb" x="360" y="252">Leaf fallback</text>
+        <text class="ts" x="360" y="280">Only if no</text>
+        <text class="ts" x="360" y="301">bundler answers,</text>
+        <text class="ts" x="360" y="322">the bundler</text>
+        <text class="ts" x="360" y="343">drops the send,</text>
+        <text class="ts" x="360" y="364">or it is not</text>
+        <text class="ts" x="360" y="385">mined within</text>
+        <text class="ts" x="360" y="406">8 blocks.</text>
+        <text class="ts" x="360" y="432">Then the wallet</text>
+        <text class="ts" x="360" y="453">broadcasts the</text>
+        <text class="ts" x="360" y="474">leaf itself, once.</text>
+        <path class="ln-pend" d="M428 484V524H336" marker-end="url(#dj-p)"/>
+      </svg>
+      <figcaption>The normal route runs down the left. The dashed route on the right is the exception: a wallet broadcasts its own leaf only when the bundler route fails. If a bundler refuses a send as invalid, the send simply ends, with no leaf, and the coins stay spendable.</figcaption>
+    </figure>
+    <p>Every kind of Yugen send takes this route: deposits, transfers and withdrawals. After handing over a send, the wallet follows it until it is on chain, asking the bundler every 5 seconds. The wait of 8 blocks is the default of the wallet option <code>-yugenbundlerwait</code>.</p>
+
+    <h2 id="leaf-bundle">A leaf and a bundle</h2>
+    <p>A leaf is complete on its own: any node can check it. Its weakness is size. About 1.41 MB per payment is far more than an ordinary transaction, and a block has room for only one leaf. A bundle fixes this. The provers check every wallet proof <em>inside</em> their own proofs (a proof about proofs, called recursion), so the block needs only the two bundle proofs, however many payments the bundle holds.</p>
+    <figure class="dgm">
+      <svg viewBox="0 0 520 488" role="img" aria-labelledby="dl-t dl-d">
+        <title id="dl-t">A leaf compared with a bundle</title>
+        <desc id="dl-d">Top: a leaf is one payment record with two wallet proofs, proof A and proof B, about 1.41 megabytes, and a block has room for only one. Bottom: six leaves, three transfers and three deposits as in fast testnet block 513,864, flow into one bundle. The bundle is one transaction with six payment records and only two proofs, bundle proof A and bundle proof B. The six pairs of wallet proofs stay out of the block.</desc>
+        <defs>
+          <marker id="dl-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+        </defs>
+        <text class="tm" x="16" y="24">A LEAF: ONE PAYMENT, CARRIED ALONE</text>
+        <rect class="bx" x="16" y="36" width="488" height="72" rx="8"/>
+        <rect class="bx-sunk" x="28" y="48" width="150" height="48" rx="5"/>
+        <text class="tc" x="103" y="77">payment record</text>
+        <rect class="bx-pend" x="190" y="48" width="146" height="48" rx="5"/>
+        <text class="tc" x="263" y="77">wallet proof A</text>
+        <rect class="bx-pend" x="346" y="48" width="146" height="48" rx="5"/>
+        <text class="tc" x="419" y="77">wallet proof B</text>
+        <text class="ts" x="16" y="132">About 1.41 MB. A block has room for only one.</text>
+
+        <text class="tm" x="16" y="174">A BUNDLE: MANY PAYMENTS, TWO PROOFS</text>
+        <text class="ts" x="16" y="196">3 transfers + 3 deposits, as in fast testnet block 513,864</text>
+        <g>
+          <rect class="bx" x="16" y="208" width="72" height="40" rx="5"/><rect class="bx-sunk" x="22" y="214" width="60" height="10" rx="2"/><rect class="fill-pend" x="22" y="230" width="28" height="12" rx="2"/><rect class="fill-pend" x="54" y="230" width="28" height="12" rx="2"/>
+          <rect class="bx" x="98" y="208" width="72" height="40" rx="5"/><rect class="bx-sunk" x="104" y="214" width="60" height="10" rx="2"/><rect class="fill-pend" x="104" y="230" width="28" height="12" rx="2"/><rect class="fill-pend" x="136" y="230" width="28" height="12" rx="2"/>
+          <rect class="bx" x="180" y="208" width="72" height="40" rx="5"/><rect class="bx-sunk" x="186" y="214" width="60" height="10" rx="2"/><rect class="fill-pend" x="186" y="230" width="28" height="12" rx="2"/><rect class="fill-pend" x="218" y="230" width="28" height="12" rx="2"/>
+          <rect class="bx" x="262" y="208" width="72" height="40" rx="5"/><rect class="bx-sunk" x="268" y="214" width="60" height="10" rx="2"/><rect class="fill-pend" x="268" y="230" width="28" height="12" rx="2"/><rect class="fill-pend" x="300" y="230" width="28" height="12" rx="2"/>
+          <rect class="bx" x="344" y="208" width="72" height="40" rx="5"/><rect class="bx-sunk" x="350" y="214" width="60" height="10" rx="2"/><rect class="fill-pend" x="350" y="230" width="28" height="12" rx="2"/><rect class="fill-pend" x="382" y="230" width="28" height="12" rx="2"/>
+          <rect class="bx" x="426" y="208" width="72" height="40" rx="5"/><rect class="bx-sunk" x="432" y="214" width="60" height="10" rx="2"/><rect class="fill-pend" x="432" y="230" width="28" height="12" rx="2"/><rect class="fill-pend" x="464" y="230" width="28" height="12" rx="2"/>
+        </g>
+        <g class="ln">
+          <path class="ln" d="M52 248L240 302" marker-end="url(#dl-a)"/>
+          <path class="ln" d="M134 248L248 302" marker-end="url(#dl-a)"/>
+          <path class="ln" d="M216 248L255 302" marker-end="url(#dl-a)"/>
+          <path class="ln" d="M298 248L265 302" marker-end="url(#dl-a)"/>
+          <path class="ln" d="M380 248L272 302" marker-end="url(#dl-a)"/>
+          <path class="ln" d="M462 248L280 302" marker-end="url(#dl-a)"/>
+        </g>
+        <rect class="bx-acc" x="16" y="306" width="488" height="120" rx="8"/>
+        <text class="tm" x="28" y="330">BUNDLE · ONE TRANSACTION</text>
+        <rect class="bx-sunk" x="28" y="342" width="70" height="30" rx="4"/><text class="tc ts" x="63" y="363">record 1</text>
+        <rect class="bx-sunk" x="106" y="342" width="70" height="30" rx="4"/><text class="tc ts" x="141" y="363">record 2</text>
+        <rect class="bx-sunk" x="184" y="342" width="70" height="30" rx="4"/><text class="tc ts" x="219" y="363">record 3</text>
+        <rect class="bx-sunk" x="262" y="342" width="70" height="30" rx="4"/><text class="tc ts" x="297" y="363">record 4</text>
+        <rect class="bx-sunk" x="340" y="342" width="70" height="30" rx="4"/><text class="tc ts" x="375" y="363">record 5</text>
+        <rect class="bx-sunk" x="418" y="342" width="74" height="30" rx="4"/><text class="tc ts" x="455" y="363">record 6</text>
+        <rect class="fill-acc" x="28" y="382" width="226" height="32" rx="4"/><text class="tc tw" x="141" y="404">bundle proof A</text>
+        <rect class="fill-acc" x="266" y="382" width="226" height="32" rx="4"/><text class="tc tw" x="379" y="404">bundle proof B</text>
+        <text class="ts" x="16" y="456">The six pairs of wallet proofs stay out of the block:</text>
+        <text class="ts" x="16" y="478">two bundle proofs stand for all of them.</text>
+      </svg>
+      <figcaption>A leaf and a bundle carry the same payment record. Only the proofs differ: a leaf carries the wallet's own two proofs, a bundle carries two proofs that cover every payment in it.</figcaption>
+    </figure>
+    <p>A bundle can be small, too. In fast testnet block 513,881, on a quiet network, a single transfer still went through as a bundle of one, not as a leaf.</p>
+
+    <h2 id="two-systems">Two proof systems, both checked</h2>
+    <p>Proof systems are new and complex. A hidden mistake in the math or in the code could let someone make a false proof that still passes. Yugen guards against this the way a bank vault uses two different locks from two different locksmiths: every Yugen proof is made twice, once in System A (leanVM) and once in System B (Binius64), and a node accepts a bundle only if <strong>both</strong> proofs pass. The two systems are built differently, with different hash functions inside, so one flaw is unlikely to be in both.</p>
+    <figure class="dgm">
+      <svg viewBox="0 0 520 506" role="img" aria-labelledby="ds-t ds-d">
+        <title id="ds-t">System A and System B: both must accept</title>
+        <desc id="ds-d">A bundle with its two proofs goes to two independent checkers, System A (leanVM) and System B (Binius64). The node accepts only if both say yes. A table shows three cases, by input. An honest bundle: both say yes, accepted. A forged bundle that fools System A while System B says no: rejected, because one broken system is not enough. A forged bundle that fools both systems: accepted, which is why an attacker would have to break both.</desc>
+        <defs>
+          <marker id="ds-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+        </defs>
+        <rect class="bx-acc" x="150" y="16" width="220" height="48" rx="8"/>
+        <text class="tb tc" x="260" y="46">Bundle + two proofs</text>
+        <path class="ln" d="M220 64L140 96" marker-end="url(#ds-a)"/>
+        <path class="ln" d="M300 64L380 96" marker-end="url(#ds-a)"/>
+        <rect class="bx" x="16" y="100" width="232" height="86" rx="8"/>
+        <text class="tm" x="32" y="122">SYSTEM A</text>
+        <text class="tb" x="32" y="148">leanVM</text>
+        <text class="ts" x="32" y="170">its own math, its own code</text>
+        <rect class="bx" x="272" y="100" width="232" height="86" rx="8"/>
+        <text class="tm" x="288" y="122">SYSTEM B</text>
+        <text class="tb" x="288" y="148">Binius64</text>
+        <text class="ts" x="288" y="170">its own math, its own code</text>
+        <path class="ln" d="M132 186L220 218" marker-end="url(#ds-a)"/>
+        <path class="ln" d="M388 186L300 218" marker-end="url(#ds-a)"/>
+        <rect class="bx-acc" x="90" y="222" width="340" height="52" rx="8"/>
+        <text class="tb tc" x="260" y="254">Node: accept only if A and B</text>
+
+        <text class="tm" x="16" y="312">INPUT</text>
+        <text class="tm tc" x="187" y="312">SYSTEM A</text>
+        <text class="tm tc" x="285" y="312">SYSTEM B</text>
+        <text class="tm" x="342" y="312">THE BUNDLE IS</text>
+        <text x="16" y="355">honest bundle</text>
+        <rect class="bx-ok" x="142" y="324" width="90" height="50" rx="5"/><text class="tc tok" x="187" y="355">yes</text>
+        <rect class="bx-ok" x="240" y="324" width="90" height="50" rx="5"/><text class="tc tok" x="285" y="355">yes</text>
+        <text x="342" y="355">Accepted</text>
+        <text x="16" y="415">forged bundle</text>
+        <rect class="bx-bad" x="142" y="384" width="90" height="50" rx="5"/><text class="tc tbad" x="187" y="415">fooled</text>
+        <rect class="bx-ok" x="240" y="384" width="90" height="50" rx="5"/><text class="tc tok" x="285" y="415">no</text>
+        <text x="342" y="406">Rejected:</text>
+        <text class="ts" x="342" y="427">one break is not enough</text>
+        <text x="16" y="475">forged bundle</text>
+        <rect class="bx-bad" x="142" y="444" width="90" height="50" rx="5"/><text class="tc tbad" x="187" y="475">fooled</text>
+        <rect class="bx-bad" x="240" y="444" width="90" height="50" rx="5"/><text class="tc tbad" x="285" y="475">fooled</text>
+        <text x="342" y="466">Accepted:</text>
+        <text class="ts" x="342" y="487">both had to break</text>
+      </svg>
+      <figcaption>Defence in depth: a forger must break both systems, not one. Each wallet leaf also carries one proof from each system.</figcaption>
+    </figure>
+    <p><strong>What two systems do not protect against.</strong> Both systems prove the same statement, written in the same specification, and both check the same Falcon signature and the same <strong>binding hashes</strong>: the hash functions that fix each coin, its spend tag and the tree of all coins, so that a coin cannot be faked or spent twice. A mistake in those shared parts would reach both. And if the proofs or the binding hashes were broken, a forger could withdraw value that belongs to honest holders, up to the whole pool balance, at once: in one block, with no delay and no way to recall it. Yugen has no pause, freeze or settlement; the only response to a break is a new release. That is why the pool has a cap (<a href="#safety">below</a>).</p>
+
+    <h2 id="network">Why bundling protects the network</h2>
+    <p>Every node keeps a waiting room for transactions that are not yet in a block, called the <strong>mempool</strong>. If every Yugen payment travelled as a 1.41 MB leaf, a few dozen leaves would fill the waiting rooms of the whole network, and anyone could do it on purpose. Flooding a network so that honest users cannot get through is called a <strong>denial-of-service</strong> attack. So Yugen sends payments to a bundler first, and each node limits the room leaves may take.</p>
+    <figure class="dgm">
+      <svg viewBox="0 0 520 488" role="img" aria-labelledby="dd-t dd-d">
+        <title id="dd-t">Why bundling protects the network</title>
+        <desc id="dd-d">Top: each node's mempool gives leaves at most 16 megabytes, which about 11 leaves of 1.41 megabytes fill. A 12th leaf is refused and not kept, and its sender is not banned; it is accepted if it arrives again when there is room. Without the cap, about 56 leaves would fill a default 80 megabyte mempool. Bottom: a block has room for one leaf, which is one payment, while one bundle carries many payments, six in fast testnet block 513,864. Bundles never count against the leaf cap.</desc>
+        <text class="tm" x="16" y="24">LEAF ROOM IN EACH NODE'S MEMPOOL: 16 MB</text>
+        <rect class="bx-sunk" x="16" y="36" width="488" height="56" rx="6"/>
+        <g class="fill-pend">
+          <rect x="18" y="40" width="40" height="48" rx="3"/><rect x="61" y="40" width="40" height="48" rx="3"/><rect x="104" y="40" width="40" height="48" rx="3"/><rect x="147" y="40" width="40" height="48" rx="3"/><rect x="190" y="40" width="40" height="48" rx="3"/><rect x="233" y="40" width="40" height="48" rx="3"/><rect x="276" y="40" width="40" height="48" rx="3"/><rect x="319" y="40" width="40" height="48" rx="3"/><rect x="362" y="40" width="40" height="48" rx="3"/><rect x="405" y="40" width="40" height="48" rx="3"/><rect x="448" y="40" width="40" height="48" rx="3"/>
+        </g>
+        <text class="ts" x="16" y="114">About 11 leaves of 1.41 MB fill it.</text>
+        <rect class="bx-bad" x="16" y="128" width="40" height="40" rx="3"/>
+        <path class="ln-bad" d="M24 136L48 160M48 136L24 160"/>
+        <text x="68" y="144">12th leaf: refused, not kept, not banned;</text>
+        <text x="68" y="168">accepted if it arrives again when there is room.</text>
+        <text class="ts" x="16" y="198">Without the cap, about 56 leaves would fill</text>
+        <text class="ts" x="16" y="220">a default 80 MB mempool.</text>
+
+        <text class="tm" x="16" y="262">WHAT ONE BLOCK CAN CARRY</text>
+        <rect class="bx" x="16" y="274" width="236" height="136" rx="8"/>
+        <text class="tb" x="28" y="300">Block with a leaf</text>
+        <rect class="fill-pend" x="28" y="312" width="212" height="86" rx="4"/>
+        <text class="tc tw" x="134" y="351">1 leaf</text>
+        <text class="tc tw" x="134" y="374">= 1 payment</text>
+        <rect class="bx" x="268" y="274" width="236" height="136" rx="8"/>
+        <text class="tb" x="280" y="300">Block with a bundle</text>
+        <rect class="fill-acc" x="280" y="312" width="212" height="40" rx="4"/>
+        <text class="tc tw" x="386" y="338">1 bundle = 6 payments</text>
+        <text class="ts" x="280" y="374">block 513,864</text>
+        <text class="ts" x="280" y="397">(bundle not drawn to scale)</text>
+        <text class="ts" x="16" y="440">Bundles never count against the leaf cap</text>
+        <text class="ts" x="16" y="462">and are never refused by it.</text>
+      </svg>
+      <figcaption>The 16 MB leaf cap is a node policy (<code>-yugenleafpoolbytes</code> in <code>ycashd</code>, <code>[yugen] leaf_pool_bytes</code> in Kogany). It is not a consensus rule, and <code>0</code> turns it off.</figcaption>
+    </figure>
+    <p>A leaf over the cap is treated as a capacity problem, not as a bad transaction: the node does not keep it, but it does not penalise the peer that sent it either, and accepts the leaf if it arrives again when there is room. Miners also prefer a bundle to the single leaves it carries, and bundles travel between nodes together with their proofs, so a miner can mine bundles from its usual node.</p>
+
+    <h2 id="provers">How provers are paid</h2>
+    <p>Making a bundle's proofs takes real computing work, so the people who do it are paid, and the rules of the chain do the paying. Each bundle sets aside a <strong>pot</strong> of at most 60% of its fees. The pot is shared among the bundle's provers, each paid at its own payout address in the block's coinbase. The miner who includes the bundle keeps the rest of the fees. Every node recomputes these payments and rejects a block that gets them wrong.</p>
+    <figure class="dgm">
+      <svg viewBox="0 0 520 632" role="img" aria-labelledby="dp-t dp-d">
+        <title id="dp-t">How provers are paid, with fast testnet block 513,864</title>
+        <desc id="dp-d">The bundle in fast testnet block 513,864 paid 1,533,600 zat in fees. 60 percent, 920,160 zat, formed the provers' pot; the other 40 percent, 613,440 zat, went to the miner. Two provers were paid 920,152 zat together, each at its own payout address in the coinbase; the 8 zat left over stayed with the miner. Then the coinbase rules apply: the payout is a coinbase output, it must wait 100 blocks to mature, and it must be shielded to a Sapling address before it can be spent.</desc>
+        <defs>
+          <marker id="dp-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+        </defs>
+        <text class="tm" x="16" y="24">FAST TESTNET, BLOCK 513,864</text>
+        <rect class="bx" x="16" y="36" width="488" height="46" rx="8"/>
+        <text class="tb" x="32" y="65">Bundle fees: 1,533,600 zat</text>
+        <path class="ln" d="M160 82V104" marker-end="url(#dp-a)"/>
+        <path class="ln" d="M410 82V104" marker-end="url(#dp-a)"/>
+        <rect class="fill-acc" x="16" y="108" width="292" height="44" rx="4"/>
+        <text class="tw" x="28" y="136">Provers' pot, 60%: 920,160</text>
+        <rect class="bx-sunk" x="312" y="108" width="192" height="44" rx="4"/>
+        <text x="324" y="136">Miner, 40%: 613,440</text>
+        <path class="ln" d="M98 152V180" marker-end="url(#dp-a)"/>
+        <path class="ln" d="M274 152V180" marker-end="url(#dp-a)"/>
+        <path class="ln" d="M434 152V180" marker-end="url(#dp-a)"/>
+        <rect class="bx" x="16" y="184" width="168" height="62" rx="8"/>
+        <text class="tb" x="28" y="210">Prover 1</text>
+        <text class="ts" x="28" y="232">own payout address</text>
+        <rect class="bx" x="190" y="184" width="168" height="62" rx="8"/>
+        <text class="tb" x="202" y="210">Prover 2</text>
+        <text class="ts" x="202" y="232">own payout address</text>
+        <rect class="bx" x="364" y="184" width="140" height="62" rx="8"/>
+        <text class="tb" x="376" y="210">Miner</text>
+        <text class="ts" x="376" y="232">keeps the rest</text>
+        <text class="ts" x="16" y="272">Paid together: 920,152 zat.</text>
+        <text class="ts" x="16" y="294">The 8 zat left over stay with the miner.</text>
+
+        <text class="tm" x="16" y="336">THEN THE COINBASE RULES APPLY</text>
+        <rect class="bx" x="16" y="348" width="488" height="62" rx="8"/>
+        <text class="tm" x="30" y="374">1</text>
+        <text class="tb" x="56" y="374">In the coinbase</text>
+        <text class="ts" x="56" y="396">one output per payout address</text>
+        <path class="ln" d="M260 410V428" marker-end="url(#dp-a)"/>
+        <rect class="bx" x="16" y="432" width="488" height="62" rx="8"/>
+        <text class="tm" x="30" y="458">2</text>
+        <text class="tb" x="56" y="458">Wait 100 blocks</text>
+        <text class="ts" x="56" y="480">a coinbase output must mature first</text>
+        <path class="ln" d="M260 494V512" marker-end="url(#dp-a)"/>
+        <rect class="bx-ok" x="16" y="516" width="488" height="62" rx="8"/>
+        <text class="tm" x="30" y="542">3</text>
+        <text class="tb" x="56" y="542">Shield it</text>
+        <text class="ts" x="56" y="564">send it to a Sapling address, then spend</text>
+        <text class="ts" x="16" y="600"><tspan class="tm">z_shieldcoinbase</tspan> sweeps many small payouts</text>
+        <text class="ts" x="16" y="622">into one transaction.</text>
+      </svg>
+      <figcaption>The pot is <code>floor(600 × fees / 1000)</code>: 60% of the fees, rounded down to a whole zat. In block 513,881, a bundle of one transfer paid 255,600 zat in fees, and its prover received 153,359 of a 153,360 zat pot.</figcaption>
+    </figure>
+    <p>Prover pay follows the same rules as every coinbase output, because it is one: it can be spent only after 100 blocks, and it must first be moved into the Sapling shielded pool. Provers are paid per proof they make, at the payout address they gave with their work.</p>
+
+    <h2 id="testnet">Tested on the fast testnet</h2>
+    <p>Before the beta6 release was cut, the developers ran it on the fast testnet with a seed node (a public node that new nodes contact first to find others), a bundler, mailbox hosts (servers that hold Yugen address records and the encrypted payment notes that receiving wallets collect), a rented fleet of provers, and a wallet sending through the public bundler:</p>
+    <ul>
+      <li><strong>Block 513,864: one bundle, no leaf.</strong> Three Yugen transfers and three deposits from the wallet travelled in a single bundle (6 records, fees 1,533,600 zat). No leaf reached the mempool.</li>
+      <li><strong>Provers paid on chain.</strong> Two provers were paid at their own payout addresses in that block's coinbase: 920,152 zat of the 920,160 zat pot.</li>
+      <li><strong>Block 513,881: a lone transfer.</strong> On a quiet network a single transfer was still carried as a bundle of one (fees 255,600 zat; its prover was paid 153,359 of a 153,360 zat pot).</li>
+      <li><strong>Both node lines agree.</strong> <code>koganyd</code> v1.8.0-ycash.beta6 followed the same chain as <code>ycashd</code> 6.24.0-beta6 and reported the same block hashes at both heights.</li>
+    </ul>
+
+    <h2 id="safety">What the rules guarantee, and what they do not</h2>
+    <p>Yugen's rules guarantee three things:</p>
+    <ul>
+      <li><strong>The pool cannot pay out more than was paid in.</strong> Its balance never goes below zero. This check is called the turnstile.</li>
+      <li><strong>The rest of the supply is safe, whatever happens inside the pool.</strong> A break of Yugen's proofs cannot create YEC outside the pool or take YEC from another pool.</li>
+      <li><strong>The amount at risk is bounded.</strong> The pool holds at most its cap, 1,000,000 YEC on every network from activation, and never more than users chose to deposit. A deposit that would take the pool over the cap is refused. A withdrawal never is.</li>
+    </ul>
+    <p>They do <strong>not</strong> protect any one holder against broken cryptography. If the proof systems or the binding hashes were broken, a holder's funds in Yugen would be at risk up to their full amount. The cap limits the total at risk, not each holder's share.</p>
+    <p>Moving value out of Yugen is unrestricted: a withdrawal of any amount up to the pool balance is valid, with no limit, no lock and no wait beyond the 16-block anchor grid (a spend refers to the chain at a block on a grid of every 16th block, so a coin just received can wait up to 16 blocks). It still pays a fee, like any transaction. Users move value out of Yugen as freely as out of Sapling.</p>
+
+    <h2 id="status">Status</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Network</th><th>Yugen</th></tr></thead>
+      <tbody>
+        <tr><td>Fast testnet (<code>testnet-yb-fast</code>)</td><td><span class="tag ok">Live</span> since height 513,488</td></tr>
+        <tr><td>Regtest, devnet</td><td><span class="tag ok">Active</span> at the height you choose (<code>-nuparams=59474e30:&lt;h&gt;</code>)</td></tr>
+        <tr><td>Normal testnet</td><td><span class="tag">No height</span></td></tr>
+        <tr><td>Mainnet</td><td><span class="tag">Not scheduled</span> No activation height is set.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="try">Try it</h2>
+    <ul>
+      <li><strong><code>ycashd</code> 6.24.0-beta6.</strong> Set a bundler in <code>ycash.conf</code>: <code class="wrap">yugenbundler=https://fastnet-bundler.ycash.team/wallet</code>. YecWallet reaches the bundler through its bundled <code>ycashd</code> the same way. A fast-testnet node that checks Yugen blocks also needs System B's verifier (<code>b2verify</code>, in every package, with <code>-yugenb2verify</code>) and its verifying plan (<code>-yugenbplan</code>, a separate download of about 6.9 GB).</li>
+      <li><strong><code>koganyd</code> v1.8.0-ycash.beta6</strong> checks Yugen blocks with its own verifier and needs no <code>b2verify</code>. It has no wallet: pair it with <a href="/yewd/"><code>yewd</code></a>, built from source, started with <code class="wrap">-yugenbundler=https://fastnet-bundler.ycash.team/wallet</code>.</li>
+      <li>Follow a send with <code>yugen_depositstatus</code>. It shows the route a send took and, for the fallback, why.</li>
+    </ul>
+    <p>The release notes list what each build does not do yet. Among them: a deposit mined inside a bundle does not yet show in the wallet's balance, and the packaged wallet engine reaches the Yugen mailbox hosts over HTTP only, so receiving Yugen transfers needs a local HTTPS forwarder.</p>
+
+    <h2 id="sources">Sources</h2>
+    <ul>
+      <li>Release notes: <a href="https://github.com/boyfromcave/ycash6/blob/upgrade/yugen/doc/release-notes/release-notes-6.24.0-beta6.md"><code>ycashd</code> 6.24.0-beta6</a> · <a href="https://github.com/boyfromcave/ycash6/blob/upgrade/yugen/doc/release-notes/release-notes-6.23.0-beta5.md"><code>ycashd</code> 6.23.0-beta5</a> (the pool's guarantees and limits) · <a href="https://github.com/boyfromcave/kogany/blob/upgrade/yugen/doc/release-notes/v1.8.0-ycash.beta6.md"><code>koganyd</code> v1.8.0-ycash.beta6</a></li>
+      <li>Design: <a href="https://github.com/boyfromcave/ycash6/blob/upgrade/yugen/doc/yugen-bundler-first.md">bundler first, leaf as fallback</a></li>
+      <li>On this site: <a href="/quantum/">post-quantum addresses</a> · <a href="/vault/">the vault upgrade</a> · <a href="/download/">download</a></li>
+    </ul>
+  </div>
+</div>

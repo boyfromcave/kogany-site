@@ -87,6 +87,8 @@ a { color: var(--text-strong); text-decoration-color: var(--accent); text-underl
 a:hover { color: var(--accent); }
 code, pre, kbd { font-family: var(--font-mono); }
 :not(pre) > code { font-size: .88em; color: var(--text-strong); }
+.prose :not(pre) > code { white-space: nowrap; }
+.prose :not(pre) > code.wrap { white-space: normal; overflow-wrap: anywhere; }
 img, svg { max-width: 100%; }
 h1, h2, h3 { font-family: var(--font-serif); font-weight: 500; color: var(--text-strong); }
 
@@ -504,3 +506,44 @@ html:not([data-js]) .snap-restore [data-only] { display: block; }
 .dl-panel .snap-more .code { margin: .8rem 0; }
 html[data-js] .dl-nojs { display: none; }
 /* ===== download page: Kogany / Ycash6 tabs — end ===== */
+
+/* ===== diagrams (inline SVG): colours from the theme tokens, so they read in dark and light ===== */
+.dgm { margin: 2rem 0 2.4rem; --bad-fg: #f0948a; --bad-bg: #351816; }
+:root[data-theme="light"] .dgm { --bad-fg: #a3302a; --bad-bg: #fbe6e3; }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .dgm { --bad-fg: #a3302a; --bad-bg: #fbe6e3; } }
+.dgm svg { display: block; width: 100%; max-width: 600px; margin-inline: auto; height: auto; }
+.dgm figcaption { margin-top: .7rem; font-size: .9rem; color: var(--text-muted); }
+.dgm .bx { fill: var(--bg-raised); stroke: var(--rule-strong); stroke-width: 1.5; }
+.dgm .bx-acc { fill: var(--accent-wash); stroke: var(--accent); stroke-width: 1.5; }
+.dgm .bx-ok { fill: var(--ok-bg); stroke: var(--ok-fg); stroke-width: 1.5; }
+.dgm .bx-bad { fill: var(--bad-bg); stroke: var(--bad-fg); stroke-width: 1.5; }
+.dgm .bx-pend { fill: var(--pend-bg); stroke: var(--pend-fg); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.dgm .bx-sunk { fill: var(--bg-sunk); stroke: var(--rule); stroke-width: 1.2; }
+.dgm .fill-acc { fill: var(--accent); }
+.dgm .fill-muted { fill: var(--rule-strong); }
+.dgm .fill-ok { fill: var(--ok-fg); }
+.dgm .fill-bad { fill: var(--bad-fg); }
+.dgm .fill-pend { fill: var(--pend-fg); }
+.dgm .ln { fill: none; stroke: var(--text-muted); stroke-width: 1.6; }
+.dgm .ln-acc { fill: none; stroke: var(--accent); stroke-width: 2; }
+.dgm .ln-pend { fill: none; stroke: var(--pend-fg); stroke-width: 1.6; stroke-dasharray: 6 4; }
+.dgm .ln-bad { fill: none; stroke: var(--bad-fg); stroke-width: 2; }
+.dgm .ah { fill: var(--text-muted); }
+.dgm .ah-acc { fill: var(--accent); }
+.dgm .ah-pend { fill: var(--pend-fg); }
+.dgm text { font-family: var(--font-serif); font-size: 17px; fill: var(--text); }
+.dgm .tb { font-weight: 600; font-size: 18.5px; fill: var(--text-strong); }
+.dgm .ts { font-size: 16px; fill: var(--text-muted); }
+.dgm .tm { font-family: var(--font-mono); font-size: 15.5px; letter-spacing: .05em; fill: var(--accent); }
+.dgm .tok { fill: var(--ok-fg); font-weight: 600; }
+.dgm .tbad { fill: var(--bad-fg); font-weight: 600; }
+.dgm .tpend { fill: var(--pend-fg); }
+.dgm .tc { text-anchor: middle; }
+.dgm .tw { fill: var(--on-accent, #141317); font-weight: 600; }
+.terms { margin: 1rem 0 1.6rem; }
+.terms dt { font-weight: 600; color: var(--text-strong); margin-top: .9rem; }
+.terms dd { margin: .15rem 0 0 1.2rem; color: var(--text); }
+.yugen-callout { margin: 0 0 3rem; }
+.yugen-callout h2 { margin: .35rem 0 .5rem; font-size: 1.35rem; }
+.yugen-callout .actions { margin-top: 1.2rem; }
+/* ===== diagrams — end ===== */

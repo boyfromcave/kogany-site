@@ -39,6 +39,7 @@ NAV = [
     ("/download/", "Download", None),
     ("/snapshots/", "Snapshots", None),
     ("/quantum/", "Post-quantum", None),
+    ("/yugen/", "Yugen", None),
     ("/yellowback/", "Yellowback", None),
     ("/announcements/", "Announcements", None),
     ("/engineering/", "Engineering", None),
@@ -47,6 +48,7 @@ NAV = [
 # Footer links: the reference pages people look for from anywhere on the site.
 FOOTER_NAV = [
     ("/quantum/", "Post-quantum"),
+    ("/yugen/", "Yugen"),
     ("/yellowback/", "Yellowback"),
     ("/yellowback/audits/", "Audits"),
     ("/yellowback/history/", "History"),
