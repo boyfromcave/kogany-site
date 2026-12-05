@@ -34,6 +34,21 @@
         "No wallet, peers.dat or ycash.conf. -reindex-chainstate rechecks the state from the snapshot's own blocks.",
         "ycashd 6.23.0-beta4 to 6.24.0-beta6 run these datadirs as they are: on mainnet they follow the 6.22 line's rules, the block, chainstate and vault database formats are unchanged since 6.22.0-beta3, and Yugen, which they add, has no mainnet height, so no Yugen state is needed."
       ]
+    },
+    {
+      "id": "fastnet",
+      "tab": "Fast testnet",
+      "sub": "ycashd 6.24.0-beta6 · koganyd beta6",
+      "binary": "ycashd",
+      "aliases": [],
+      "heading": "Fast-testnet snapshots",
+      "lead": "Indexed snapshots of the fast testnet (testnet-yb-fast), for explorers and other nodes that need the indexes: a ycashd datadir with txindex and the insight explorer indexes, made by ycashd 6.24.0-beta6, and a Kogany archive state, made by koganyd v1.8.0-ycash.beta6. Both are made and restore-tested with the beta6 releases.",
+      "notes": [
+        "Why a snapshot helps here: Yugen is active on the fast testnet from block 513,488, and a ycashd that syncs from genesis checks every Yugen bundle's System B proof again with b2verify and its verifying plan; no checkpoint skips that check (ycash6 v6.24.0-beta6, src/main.cpp ConnectBlock calls yugen::ConnectBlock unconditionally, and src/yugen/state.cpp ConnectBlock applies each block with proof verification on). A restored node starts at the snapshot's block and checks only the bundles after it.",
+        "A restored node still needs System B's verifier to start: -yugenb2verify (b2verify, in the 6.24.0-beta6 package) and -yugenbplan, the verifying plan from the ycash-infra release yugen-bplan-v1 (0.6 GB download, about 6.9 GB unpacked). ycashd refuses to start on the fast testnet without them (src/init.cpp); koganyd reads the plan from [yugen] b_plan.",
+        "Earlier releases: ycashd before 6.23.0-beta5 and koganyd before beta5 have no Yugen height for the fast testnet and leave the chain at block 513,488 (6.23.0-beta5 release notes). 6.23.0-beta5 agrees with beta6 on every block (beta6 changes no consensus rule), but does not accept a bundle relayed by a peer, so use beta6. The Kogany snapshot is state format 30.8.0, which koganyd beta5 and beta6 write.",
+        "No wallet, peers.dat, ycash.conf or Yugen wallet data. ycashd rebuilds its Yugen pool state from the snapshot's blocks at the first start without verifying the proofs again."
+      ]
     }
   ],
   "families": [
@@ -142,9 +157,96 @@
       "note": "Needs experimentalfeatures=1, insightexplorer=1 and txindex=1, or the node refuses to start. Step 5 adds them.",
       "more": "The checksum covers the indexes; no statement field does: they are the publisher's, not consensus state.",
       "coming": "Full insight snapshot (txindex + address indexes): coming"
+    },
+    {
+      "id": "fast-insight",
+      "group": "fastnet",
+      "network": "testnet-yb-fast",
+      "title": "ycashd · Full insight",
+      "tag": "For explorers",
+      "card": true,
+      "hide_until_published": true,
+      "contains": "testnet-yb-fast/: blocks/ with undo files, the block index with txindex, blocks/insight-index/, chainstate/, vaults/, the node's state statement and Sapling tree state",
+      "desc": "A fast-testnet ycashd datadir with txindex and the insight explorer indexes, already built.",
+      "dir": "testnet-yb-fast-insight",
+      "latest": "testnet-yb-fast-insight/latest/manifest.json",
+      "formats": [
+        "ycash-state/3"
+      ],
+      "flavour": "full-insight",
+      "storage_mode": null,
+      "node": "ycashd",
+      "conf": [
+        "testnet=1",
+        "testnetprofile=fast",
+        "experimentalfeatures=1",
+        "insightexplorer=1",
+        "txindex=1",
+        "yugenb2verify=/path/to/b2verify",
+        "yugenbplan=/path/to/yugen-bplan-v1"
+      ],
+      "conf_comment": "the fast testnet with the indexes and Yugen's verifier: edit the last two paths (b2verify from the beta6 package, the plan from yugen-bplan-v1)",
+      "bootstrap_notes": [
+        "use the copy from tag v6.24.0-beta6; its node check starts ycashd with your ycash.conf, so write it first"
+      ],
+      "files": [
+        "manifest.json",
+        "SHA256SUMS",
+        "SHA256SUMS.minisig",
+        "statement-ycash6.json",
+        "treestate.json"
+      ],
+      "note": "Needs testnet=1, testnetprofile=fast, experimentalfeatures=1, insightexplorer=1, txindex=1 and the two Yugen verifier paths, or the node refuses to start.",
+      "more": "The checksum covers the indexes; no statement field does: they are the publisher's, not consensus state."
+    },
+    {
+      "id": "fast-kogany",
+      "group": "fastnet",
+      "network": "testnet-yb-fast",
+      "title": "Kogany · Archive",
+      "tag": null,
+      "card": true,
+      "hide_until_published": true,
+      "desc": "The fast testnet's full Kogany state, with every raw transaction since genesis.",
+      "dir": "kogany-testnet-yb-fast",
+      "latest": "kogany-testnet-yb-fast/latest-30.8.0/manifest.json",
+      "formats": [
+        "kogany-state/2"
+      ],
+      "storage_mode": "archive",
+      "node": "kogany",
+      "kogany_dir": "testnet",
+      "kogany_conf_comment": "the fast testnet (Kogany's network \"Testnet\") with Yugen's verifying plan: edit the b_plan path",
+      "kogany_conf": [
+        "[network]",
+        "network = \"Testnet\"",
+        "initial_testnet_peers = [\"fastnet-seed.ycash.team:18833\"]",
+        "",
+        "[rpc]",
+        "listen_addr = \"127.0.0.1:18832\"",
+        "insight_explorer = true",
+        "",
+        "[yugen]",
+        "b_plan = \"/path/to/yugen-bplan-v1\""
+      ],
+      "version_note": "must be 30.8.0 (koganyd beta5 or beta6)",
+      "start_note": "the node resumes from block $H, not genesis",
+      "files": [
+        "manifest.json",
+        "SHA256SUMS",
+        "SHA256SUMS.minisig"
+      ],
+      "note": "Restores into an archive or a pruned node. insight_explorer = true adds the explorer fields to the RPC answers (kogany docs/kogany.md)."
     }
   ],
   "heights": [
+    {
+      "height": 514300,
+      "families": [
+        "fast-insight"
+      ],
+      "label": "Fast-testnet tip"
+    },
     {
       "height": 3100949,
       "families": [
