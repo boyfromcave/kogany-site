@@ -19,14 +19,14 @@ description: Yugen is the proposed Ycash network upgrade that adds a shielded po
       <li><strong>Encryption</strong>: the payment details sent to the receiver are locked with a key set up by ML-KEM-1024, a quantum-resistant key-encapsulation mechanism standardized by NIST, the US standards agency (FIPS 203).</li>
       <li><strong>Proofs</strong> come from two separate checking methods (<a href="#two-systems">below</a>), both built only from hash functions rather than elliptic curves. A hash function is a digital fingerprint: it turns any data into a short code that cannot be run backwards.</li>
     </ul>
-    <p>Yugen is a <strong>network upgrade</strong>: a set of new rules that every full node checks from an agreed block height on. Its <strong>branch ID</strong>, the number that names this set of rules and that every Yugen transaction signs, is <code>0x59474e30</code>. Two separate node programs implement it, <code>ycashd</code> and <code>koganyd</code>, and on the fast testnet they agree block for block. The published test releases with Yugen are <code>ycashd</code> 6.23.0-beta5 and <code>koganyd</code> v1.8.0-ycash.beta5. Bundling, described below, comes with beta6 (<code>ycashd</code> 6.24.0-beta6, <code>koganyd</code> v1.8.0-ycash.beta6): its release candidate runs on the fast testnet, and it is not published yet.</p>
+    <p>Yugen is a <strong>network upgrade</strong>: a set of new rules that every full node checks from an agreed block height on. Its <strong>branch ID</strong>, the number that names this set of rules and that every Yugen transaction signs, is <code>0x59474e30</code>. Two separate node programs implement it, <code>ycashd</code> and <code>koganyd</code>, and on the fast testnet they agree block for block. The published test releases with Yugen are <code>ycashd</code> 6.23.0-beta5 and <code>koganyd</code> v1.8.0-ycash.beta5. Bundles and their rules exist since beta5; bundler-first sending, described below, comes with beta6 (<code>ycashd</code> 6.24.0-beta6, <code>koganyd</code> v1.8.0-ycash.beta6): it changes no consensus rule, its release candidate runs on the fast testnet, and it is not published yet.</p>
 
     <h2 id="words">Words you will meet</h2>
     <dl class="terms">
       <dt>Proof</dt>
       <dd>A short piece of data that convinces anyone a statement is true without showing the secrets behind it. Here the statement is "this payment follows the rules": the sender owns the coins, no coin is spent twice, and no value is created.</dd>
       <dt>Proof system</dt>
-      <dd>A checking method, with its own math and its own code, for making and checking proofs. Yugen uses two, System A (leanVM) and System B (Binius64), so that a flaw in one is caught by the other.</dd>
+      <dd>A checking method, with its own math and its own code, for making and checking proofs. Yugen uses two, System A (leanVM) and System B (Binius64), so that a flaw in one alone is not enough to forge a bundle.</dd>
       <dt>Leaf</dt>
       <dd>One Yugen payment as the wallet builds it: the payment record plus two wallet proofs, one per proof system. A leaf is about 1.41 MB, far bigger than an ordinary payment.</dd>
       <dt>Bundle</dt>
@@ -325,7 +325,7 @@ description: Yugen is the proposed Ycash network upgrade that adds a shielded po
       <li><strong>The rest of the supply is safe, whatever happens inside the pool.</strong> A break of Yugen's proofs cannot create YEC outside the pool or take YEC from another pool.</li>
       <li><strong>The amount at risk is bounded.</strong> The pool holds at most its cap, 1,000,000 YEC on every network from activation, and never more than users chose to deposit. A deposit that would take the pool over the cap is not let in. A withdrawal is never held back by the cap.</li>
     </ul>
-    <p>They do <strong>not</strong> protect any one holder against broken cryptography. If the checking methods or the shared fingerprints were broken, a holder's funds in Yugen would be at risk up to their full amount. The cap limits the total at risk, not each holder's share.</p>
+    <p>They do <strong>not</strong> protect any one holder against broken cryptography. If the checking methods (the proof systems) or the shared fingerprints (the binding hashes) were broken, a holder's funds in Yugen would be at risk up to their full amount. The cap limits the total at risk, not each holder's share.</p>
     <p>Moving value out of Yugen is unrestricted: a withdrawal of any amount up to the pool balance is valid, with no limit, no lock and no waiting period. The one short wait is technical: a Yugen payment points back to a recent checkpoint of the chain (its anchor), and checkpoints come every 16 blocks (the anchor grid), so a coin just received can wait up to 16 blocks before it moves again. It still pays a fee, like any transaction. Users move value out of Yugen as freely as out of Sapling.</p>
 
     <h2 id="status">Status</h2>
