@@ -65,7 +65,7 @@ description: Pre-release node binaries for Kogany (koganyd v1.8.0-ycash.beta6.1)
         <p>The cosign signature is keyless: its identity is the tag-push run of <code>kogany-release.yml</code>. Kogany is signed with cosign, not the Ycash release minisign key.</p>
         <div class="code"><div class="code-bar"><span class="file">Build from source</span><span class="spacer"></span><button class="copy-btn" type="button" data-copy-target="kogany-src">Copy</button></div>
 <pre id="kogany-src"><span class="k">git</span> clone https://github.com/boyfromcave/kogany
-<span class="k">cd</span> kogany <span class="k">&amp;&amp;</span> <span class="k">git</span> checkout v1.8.0-ycash.beta6
+<span class="k">cd</span> kogany <span class="k">&amp;&amp;</span> <span class="k">git</span> checkout v1.8.0-ycash.beta6.1
 <span class="k">cargo</span> build --release --locked -p kogany --bin koganyd --features ycash</pre></div>
         <p>Without <code>--features ycash</code> the build is upstream Zakura's Zcash node. Not on crates.io; no installer yet. Earlier: <a href="https://github.com/boyfromcave/kogany/releases/tag/v1.8.0-ycash.beta6" rel="noopener">v1.8.0-ycash.beta6</a> (5 Dec 2026), <a href="https://github.com/boyfromcave/kogany/releases/tag/v1.8.0-ycash.beta5" rel="noopener">v1.8.0-ycash.beta5</a> (1 Dec 2026), <a href="https://github.com/boyfromcave/kogany/releases/tag/v1.8.0-ycash.beta3" rel="noopener">v1.8.0-ycash.beta3</a> (17 Nov 2026), <a href="https://github.com/boyfromcave/kogany/releases/tag/v1.8.0-ycash.beta2" rel="noopener">v1.8.0-ycash.beta2</a> (13 Nov 2026), <a href="https://github.com/boyfromcave/kogany/releases/tag/v1.8.0-ycash.beta1" rel="noopener">v1.8.0-ycash.beta1</a> (5 Nov 2026).</p>
       </details>
