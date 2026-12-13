@@ -554,3 +554,26 @@ html[data-js] .dl-nojs { display: none; }
 .refs li .muted { display: block; font-size: .9rem; margin-top: .15rem; }
 .refs li:target { background: var(--accent-wash); }
 td .plain { display: block; margin-top: .3rem; font-family: var(--font-serif); font-size: .9rem; color: var(--text-muted); letter-spacing: 0; text-transform: none; }
+
+/* ===== network upgrades page (/upgrades/) — begin ===== */
+.upgrade-order { list-style: none; padding: 0 !important; margin: 1.4rem 0 0; display: grid; gap: 1rem; }
+@media (min-width: 40rem) { .upgrade-order { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.prose .upgrade-order li + li { margin-top: 0; }
+.upgrade-card { border: 1px solid var(--rule); border-top: 2px solid var(--accent); background: var(--bg-raised); padding: 1rem 1rem 1.1rem; display: flex; flex-direction: column; min-width: 0; }
+.upgrade-card .num { font: .7rem var(--font-mono); color: var(--accent); }
+.prose .upgrade-card h3 { font: 600 1.05rem var(--font-mono); letter-spacing: .04em; margin: .4rem 0 .5rem; }
+.upgrade-card p { color: var(--text-muted); font-size: .92rem; margin: 0 0 .9rem; }
+.upgrade-status { margin: auto 0 .9rem; display: grid; grid-template-columns: max-content 1fr; gap: .45rem .8rem; font-size: .8rem; }
+.upgrade-status dt { font: .62rem var(--font-mono); text-transform: uppercase; letter-spacing: var(--track); color: var(--text-muted); padding-top: .25rem; }
+.upgrade-status dd { margin: 0; font-family: var(--font-mono); color: var(--text-strong); }
+.milestones { list-style: none; padding: 0 !important; margin: 1.4rem 0 1rem; border-left: 2px dotted var(--accent); }
+.prose .milestones li + li { margin-top: 0; }
+.milestones li { position: relative; display: grid; gap: .2rem; padding: 0 0 1.4rem 1.4rem; }
+.milestones li::before { content: ""; position: absolute; left: -.55rem; top: .3rem; width: .85rem; height: .85rem; border-radius: 50%; background: var(--bg); border: 2px solid var(--accent); box-sizing: border-box; }
+.milestones li.done::before { background: var(--accent); }
+.milestones .height { font: 600 .95rem var(--font-mono); color: var(--accent); }
+.milestones b { color: var(--text-strong); font-weight: 600; }
+.milestones p { margin: .25rem 0 0; color: var(--text-muted); font-size: .92rem; }
+.rollout-link { margin: 0 0 2rem; }
+.rollout-link .actions { margin-top: 1.2rem; }
+/* ===== network upgrades page — end ===== */
