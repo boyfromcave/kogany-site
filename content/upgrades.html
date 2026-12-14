@@ -9,7 +9,7 @@ description: The three planned Ycash network upgrades in rollout order, PQREADY,
     <p class="lede">Three network upgrades are planned for Ycash, in this order: PQREADY, Vault and Yugen. This page shows what each one brings and where each one stands on the public fast testnet and on mainnet.</p>
   </header>
   <div class="column prose section-end">
-    <div class="notice"><p><strong>Planned, subject to the release going out.</strong> The fast-testnet heights below come with the next test release, <code>ycashd</code> 6.25.0-beta6 and <code>koganyd</code> v1.9.0-ycash.beta6, planned for the fast testnet on 14 December 2026. Mainnet has no activation height for any of the three, and no date is promised.</p></div>
+    <div class="notice"><p><strong>Planned, subject to the release going out.</strong> The fast-testnet heights below come with the next test release, <code>ycashd</code> 6.25.0-beta6 and <code>koganyd</code> v1.9.0-ycash.beta6, planned for the fast testnet on 15 December 2026. Mainnet has no activation height for any of the three, and no date is promised.</p></div>
 
     <p>A <strong>network upgrade</strong> is a set of new rules that every full node starts to check from an agreed block (its <strong>activation height</strong>). Nodes that run a release with the upgrade switch over together at that block. Your existing addresses and your Sapling funds are safe today and stay safe through all three upgrades.</p>
 
@@ -67,16 +67,16 @@ description: The three planned Ycash network upgrades in rollout order, PQREADY,
         <div><b>Post-quantum addresses</b><p>Already working since this block. Recorded as PQREADY's activation by the new release.</p></div>
       </li>
       <li>
-        <span class="height">525,856</span>
-        <div><b>Step 1: post-quantum mining rewards made easy to spend</b><p>A mining reward paid to a post-quantum address can be spent to any address once it matures, without first moving it into a private pool. Rewards to older addresses stay valid. About 15 December 2026.</p></div>
-      </li>
-      <li>
-        <span class="height">533,920</span>
-        <div><b>Step 2: every mining reward pays a post-quantum address</b><p>Mining rewards must go to a post-quantum address. From this block, nodes older than 6.25 can no longer connect to the fast testnet. About 22 December 2026.</p></div>
+        <span class="height">527,008</span>
+        <div><b>Step 1: post-quantum mining rewards made easy to spend</b><p>A mining reward paid to a post-quantum address can be spent to any address once it matures, without first moving it into a private pool. Rewards to older addresses stay valid. About 16 December 2026.</p></div>
       </li>
       <li>
         <span class="height">535,072</span>
-        <div><b>Sapling becomes withdraw-only</b><p>Sapling funds stay safe and spendable. Value can leave Sapling, but no new value can enter it. About 23 December 2026.</p></div>
+        <div><b>Step 2: every mining reward pays a post-quantum address</b><p>Mining rewards must go to a post-quantum address. From this block, nodes older than 6.25 can no longer connect to the fast testnet. About 23 December 2026.</p></div>
+      </li>
+      <li>
+        <span class="height">536,224</span>
+        <div><b>Sapling becomes withdraw-only</b><p>Sapling funds stay safe and spendable. Value can leave Sapling, but no new value can enter it. About 24 December 2026.</p></div>
       </li>
     </ol>
     <p class="muted small">Dates are estimates at the fast testnet's 75-second block target, counted from the planned deployment; the block heights are what count. If the release goes out later, the heights move with it and this page is updated.</p>
@@ -84,8 +84,8 @@ description: The three planned Ycash network upgrades in rollout order, PQREADY,
     <h2 id="what-to-do">What you need to do</h2>
     <ul>
       <li><strong>Holding YEC:</strong> nothing. Your addresses and funds stay safe and spendable.</li>
-      <li><strong>Running a fast-testnet node:</strong> install the new release (<code>ycashd</code> 6.25.0-beta6 or <code>koganyd</code> v1.9.0-ycash.beta6) before step 1, block 525,856. It will be on the <a href="/download/">download page</a> once published.</li>
-      <li><strong>Mining or running a pool on the fast testnet:</strong> create a post-quantum address and pay mining rewards to it before step 2, block 533,920.</li>
+      <li><strong>Running a fast-testnet node:</strong> install the new release (<code>ycashd</code> 6.25.0-beta6 or <code>koganyd</code> v1.9.0-ycash.beta6) before step 1, block 527,008. It will be on the <a href="/download/">download page</a> once published.</li>
+      <li><strong>Mining or running a pool on the fast testnet:</strong> create a post-quantum address and pay mining rewards to it before step 2, block 535,072.</li>
       <li><strong>Mainnet:</strong> nothing to do yet. Nothing is scheduled.</li>
     </ul>
 
