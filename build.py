@@ -35,7 +35,7 @@ NAME = "Kogany"
 REPO = "https://github.com/boyfromcave/kogany"
 
 NAV = [
-    ("/vault/", "Vault", "Dashboard"),
+    ("/upgrades/", "Upgrades", "Rollout"),
     ("/download/", "Download", None),
     ("/snapshots/", "Snapshots", None),
     ("/quantum/", "Post-quantum", None),
@@ -47,6 +47,7 @@ NAV = [
 ]
 # Footer links: the reference pages people look for from anywhere on the site.
 FOOTER_NAV = [
+    ("/vault/", "Vault dashboard"),
     ("/quantum/", "Post-quantum"),
     ("/yugen/", "Yugen"),
     ("/yugen/research/", "Yugen research"),

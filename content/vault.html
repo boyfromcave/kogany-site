@@ -8,7 +8,7 @@ description: Rollout status of the Ycash vault network upgrade, a dated testnet 
       <p class="eyebrow">Ycash network upgrade</p>
       <h1 class="dash-title">VAULT</h1>
       <p class="dash-sub">Dashboard</p>
-      <p>Ycash's next network upgrade. This page tracks its rollout.</p>
+      <p>One of three planned Ycash network upgrades. This page shows the vault side; <a href="/upgrades/">the rollout page</a> tracks all three.</p>
       <ul>
         <li><b>Vaults</b><span>YEC locked under rules every full node checks, released by a bonded signer set.</span></li>
         <li><b>Post-quantum keys</b><span>SLH-DSA vault owners and Falcon-512 YED holders from the first block, and <a href="/quantum/">post-quantum addresses</a> for plain YEC.</span></li>
@@ -18,14 +18,11 @@ description: Rollout status of the Ycash vault network upgrade, a dated testnet 
     </aside>
 
     <div class="main" data-live="/data/dashboard.json">
-      <section class="rollout" aria-label="Rollout">
+      <section class="panel leftbar rollout-link" aria-labelledby="rollout-link-title">
         <span class="label accent">Rollout</span>
-        <div class="track">
-          <span class="done-line"></span>
-          <div class="stage"><span class="label">Regtest · devnet</span><span class="tag ok">Active</span><div class="when">-nuparams=6d5b7a31:&lt;h&gt;</div></div>
-          <div class="stage" data-stage="testnet"><span class="label">Testnet</span><span class="tag ok" data-field="testnet_state">Active</span><div class="when" data-field="testnet_height">yb-fast since 510,400 · yb-slow pending</div></div>
-          <div class="stage future"><span class="label">Mainnet</span><span class="tag">Not scheduled</span><div class="when">Set by the gate-passing release</div></div>
-        </div>
+        <h3 id="rollout-link-title">One of three planned upgrades</h3>
+        <p>Vault is active on the fast testnet since block 510,400; mainnet has no activation height. It is the second of three planned network upgrades, after PQREADY and before Yugen.</p>
+        <div class="actions"><a class="button" href="/upgrades/">See the rollout of all three</a></div>
       </section>
 
       <section class="panel leftbar pq-callout" aria-labelledby="pq-callout-title">

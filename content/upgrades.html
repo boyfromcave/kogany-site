@@ -1,0 +1,108 @@
+<!--
+title: Network upgrades
+description: The three planned Ycash network upgrades in rollout order, PQREADY, Vault and Yugen: what each one brings, its status on the fast testnet and on mainnet, and the activation heights that are set.
+-->
+<div class="container">
+  <header class="page-head">
+    <p class="eyebrow">Ycash network upgrades · rollout</p>
+    <h1>Network upgrades</h1>
+    <p class="lede">Three network upgrades are planned for Ycash, in this order: PQREADY, Vault and Yugen. This page shows what each one brings and where each one stands on the public fast testnet and on mainnet.</p>
+  </header>
+  <div class="column prose section-end">
+    <div class="notice"><p><strong>Planned, subject to the release going out.</strong> The fast-testnet heights below come with the next test release, <code>ycashd</code> 6.25.0-beta6 and <code>koganyd</code> v1.9.0-ycash.beta6, planned for the fast testnet on 15 December 2026. Mainnet has no activation height for any of the three, and no date is promised.</p></div>
+
+    <p>A <strong>network upgrade</strong> is a set of new rules that every full node starts to check from an agreed block (its <strong>activation height</strong>). Nodes that run a release with the upgrade switch over together at that block. Your existing addresses and your Sapling funds are safe today and stay safe through all three upgrades.</p>
+
+    <h2 id="order">Rollout order</h2>
+    <ol class="upgrade-order">
+      <li class="upgrade-card">
+        <span class="num">01</span>
+        <h3>PQREADY</h3>
+        <p>Adds post-quantum addresses, built to resist future quantum computers, and moves mining rewards to them in two steps.</p>
+        <dl class="upgrade-status">
+          <dt>Fast testnet</dt><dd><span class="tag pend">Planned</span> 510,400</dd>
+          <dt>Mainnet</dt><dd><span class="tag">Not scheduled</span></dd>
+        </dl>
+        <a class="more" href="#pqready">Steps on the fast testnet</a>
+      </li>
+      <li class="upgrade-card">
+        <span class="num">02</span>
+        <h3>Vault</h3>
+        <p>Lets YEC be locked in vaults under rules every full node checks, and adds Ycash Yellowback (YED), a dollar backed by locked YEC.</p>
+        <dl class="upgrade-status">
+          <dt>Fast testnet</dt><dd><span class="tag ok">Active</span> 510,400</dd>
+          <dt>Mainnet</dt><dd><span class="tag">Not scheduled</span></dd>
+        </dl>
+        <a class="more" href="/vault/">Vault dashboard</a>
+      </li>
+      <li class="upgrade-card">
+        <span class="num">03</span>
+        <h3>Yugen</h3>
+        <p>Adds a second private (shielded) pool beside Sapling, built to keep payments private even against future quantum computers.</p>
+        <dl class="upgrade-status">
+          <dt>Fast testnet</dt><dd><span class="tag ok">Active</span> 513,488</dd>
+          <dt>Mainnet</dt><dd><span class="tag">Not scheduled</span></dd>
+        </dl>
+        <a class="more" href="/yugen/">How Yugen works</a>
+      </li>
+    </ol>
+
+    <h2 id="status">Status by network</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Upgrade</th><th>Fast testnet</th><th>Mainnet</th></tr></thead>
+      <tbody>
+        <tr><td>PQREADY</td><td><span class="tag pend">Planned</span> block 510,400, with the steps below</td><td><span class="tag">Not scheduled</span> no height set</td></tr>
+        <tr><td>Vault</td><td><span class="tag ok">Active</span> since block 510,400</td><td><span class="tag">Not scheduled</span> no height set</td></tr>
+        <tr><td>Yugen</td><td><span class="tag ok">Active</span> since block 513,488</td><td><span class="tag">Not scheduled</span> no height set</td></tr>
+      </tbody>
+    </table></div>
+    <p class="muted small">The fast testnet (<code>testnet-yb-fast</code>) is a public test network with test coins of no value. Mainnet heights are set only by a release that passes its review gates, and will be announced here.</p>
+
+    <h2 id="pqready">PQREADY on the fast testnet</h2>
+    <p>Post-quantum addresses already work on the fast testnet: they start with <code>tqf…</code> (FN-DSA-512, also called Falcon) or <code>tqs…</code> (SLH-DSA). On mainnet they will start with <code>sqf…</code> and <code>sqs…</code>. Until now they came with the vault upgrade. The new release files them under PQREADY at the same block, 510,400, so nothing already on the chain changes.</p>
+    <p>Mining rewards then move to post-quantum addresses in two steps, a week apart, followed by a change to Sapling. All three come in the same release:</p>
+    <ol class="milestones">
+      <li class="done">
+        <span class="height">510,400</span>
+        <div><b>Post-quantum addresses</b><p>Already working since this block. Recorded as PQREADY's activation by the new release.</p></div>
+      </li>
+      <li>
+        <span class="height">527,008</span>
+        <div><b>Step 1: post-quantum mining rewards made easy to spend</b><p>A mining reward paid to a post-quantum address can be spent to any address once it matures, without first moving it into a private pool. Rewards to older addresses stay valid. About 16 December 2026.</p></div>
+      </li>
+      <li>
+        <span class="height">535,072</span>
+        <div><b>Step 2: every mining reward pays a post-quantum address</b><p>Mining rewards must go to a post-quantum address. From this block, nodes older than 6.25 can no longer connect to the fast testnet. About 23 December 2026.</p></div>
+      </li>
+      <li>
+        <span class="height">536,224</span>
+        <div><b>Sapling becomes withdraw-only</b><p>Sapling funds stay safe and spendable. Value can leave Sapling, but no new value can enter it. About 24 December 2026.</p></div>
+      </li>
+    </ol>
+    <p class="muted small">Dates are estimates at the fast testnet's 75-second block target, counted from the planned deployment; the block heights are what count. If the release goes out later, the heights move with it and this page is updated.</p>
+
+    <h2 id="what-to-do">What you need to do</h2>
+    <ul>
+      <li><strong>Holding YEC:</strong> nothing. Your addresses and funds stay safe and spendable.</li>
+      <li><strong>Running a fast-testnet node:</strong> install the new release (<code>ycashd</code> 6.25.0-beta6 or <code>koganyd</code> v1.9.0-ycash.beta6) before step 1, block 527,008. It will be on the <a href="/download/">download page</a> once published.</li>
+      <li><strong>Mining or running a pool on the fast testnet:</strong> create a post-quantum address and pay mining rewards to it before step 2, block 535,072.</li>
+      <li><strong>Mainnet:</strong> nothing to do yet. Nothing is scheduled.</li>
+    </ul>
+
+    <details>
+      <summary>Technical reference: branch IDs</summary>
+      <p class="small">Each upgrade has a branch ID, the number that names its set of rules and that transactions under it sign.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Upgrade</th><th>Branch ID</th></tr></thead>
+        <tbody>
+          <tr><td>PQREADY</td><td>0x50515231</td></tr>
+          <tr><td>Vault</td><td>0x6d5b7a31</td></tr>
+          <tr><td>Yugen</td><td>0x59474e30</td></tr>
+        </tbody>
+      </table></div>
+      <p class="small muted">The two mining-reward steps and the Sapling change are heights within PQREADY, not upgrades of their own, so they have no branch ID.</p>
+    </details>
+
+    <p class="muted small">More on this site: <a href="/quantum/">post-quantum addresses</a> · <a href="/vault/">vault dashboard</a> · <a href="/yellowback/">Yellowback</a> · <a href="/yugen/">Yugen</a>.</p>
+  </div>
+</div>
