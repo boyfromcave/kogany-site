@@ -55,13 +55,20 @@ description: The Ycash PQREADY upgrade's three post-quantum signature options, F
         <tr><td>Public key</td><td>897 bytes</td><td>32 bytes</td><td>40 bytes</td></tr>
         <tr><td>Signature</td><td>666 bytes</td><td>7,856 bytes</td><td>7,812 bytes</td></tr>
         <tr><td>Spending scriptSig</td><td>1,577 bytes</td><td>7,938 bytes</td><td>7,902 bytes</td></tr>
-        <tr><td>State</td><td>Stateless</td><td>Stateless</td><td>Stateful: 2<sup>21</sup> = 2,097,152 signatures per key, counted by the wallet</td></tr>
+        <tr><td>State</td><td>Stateless</td><td>Stateless</td><td>Stateful<a href="#bonsai-state">*</a>: 2<sup>21</sup> = 2,097,152 signatures per key, counted by the wallet</td></tr>
         <tr><td>Used for</td><td>YED holders; default for plain YEC (<code>getnewaddress pq</code>); the only scheme for multisig</td><td>Vault owners (default); plain YEC on request (<code>getnewaddress pqslh</code>)</td><td>Plain YEC only (<code>getnewaddress pqbonsai</code>)</td></tr>
         <tr><td>Standard</td><td>Selected by NIST for standardisation as FN-DSA (FIPS 206, not yet published); the node runs the round-3 specification</td><td>FIPS 205, final (13 August 2024)</td><td>Zcash <a href="https://zips.z.cash/zip-0274" rel="noopener">ZIP 274</a></td></tr>
         <tr><td>Networks</td><td>Fast testnet since 510,400; regtest</td><td>Fast testnet since 510,400; regtest</td><td>Fast testnet: blocks from 510,400, wallets and relay from 543,210; regtest</td></tr>
         <tr><td>Mainnet</td><td>No activation height</td><td>No activation height</td><td>No Bonsai height</td></tr>
       </tbody>
     </table></div>
+    <p id="bonsai-state" class="small"><strong>* Stateful.</strong> Bonsai signs without state: each signature stands alone, and ZIP 274 calls the scheme stateless. Its security claim, though, holds only while a key stays under its signature budget, so the count of signatures made is part of the security model, and the wallet has to store it, back it up and keep it in step. We call that <em>stateless signing with a stateful security budget</em>. It fails more gently than stateful schemes such as XMSS or LMS, where reusing one state value can be enough to forge: with Bonsai, a lost or wrong count leaves the remaining margin unknown, and going past the budget wears security down gradually. In practice:</p>
+    <ul class="small">
+      <li><strong>Restoring from a seed:</strong> the count cannot be derived from the seed. A restored wallet has to rebuild it, for example from the address's spends on chain, which misses signatures that were made but never mined.</li>
+      <li><strong>Several devices:</strong> two wallets that share one key each see only their own count.</li>
+      <li><strong>Heavy signers:</strong> an exchange or a pool could reach 2<sup>21</sup> signatures on one key; Bonsai's custody mode (2<sup>28</sup>) is meant for them.</li>
+    </ul>
+    <p class="small">SLH-DSA (scheme <code>0x01</code>) has none of these concerns: its limit of 2<sup>64</sup> signatures per key cannot be reached in practice. Bonsai's budget buys faster signing and verification.</p>
     <p>Falcon-512 and SLH-DSA are at NIST security category 1 (comparable to AES-128). The larger category-5 variants were rejected because of their size: Falcon-1024 does not fit the standard scriptSig limit, and an SLH-DSA-256s signature is 29.8 KB.</p>
     <p class="muted small">Measured verification times for one signature check, from the developers' denial-of-service measurement of October 2026: Falcon-512 ≈21–27 µs, SLH-DSA ≈250 µs (ECDSA ≈20 µs). They are a guide, not a benchmark.</p>
 
