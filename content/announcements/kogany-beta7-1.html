@@ -20,6 +20,7 @@ banner: beta7.1 | pre-release
 </ul>
 <h2>Fixed in beta7.1</h2>
 <p>A <code>ycashd</code> peer, and every explorer that reads one, could show a beta7 <code>koganyd</code> behind its real height: a few blocks on mainnet, tens of blocks on the fast testnet. beta7.1 again announces each new block to every peer. Relay policy only: no consensus, state format or RPC change.</p>
+<p>In the spirit of a friendly fork, we sent the fix upstream: <a href="https://github.com/zakura-core/zakura/pull/3190" rel="noopener">zakura-core/zakura #3190</a> offers it to the Zakura team, so every Zakura node can tell its peers its real height.</p>
 <h2>What you must do when upgrading</h2>
 <ul>
   <li><strong>From beta7:</strong> stop <code>koganyd</code>, replace the binary and start it on the same state directory. No resync.</li>
