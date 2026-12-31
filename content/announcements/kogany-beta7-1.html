@@ -11,7 +11,7 @@ banner: beta7.1 | pre-release
 <h2>New in beta7</h2>
 <ul>
   <li><strong><a href="/announcements/shared-post-quantum-signatures/">Shared post-quantum signatures.</a></strong> One signature covers all coins of one address in a transaction, so large post-quantum payments stay small.</li>
-  <li><strong><a href="/announcements/falcon-multisig/">Falcon multisig.</a></strong> k-of-n Falcon addresses for ordinary coins, up to 16 keys and up to 5 signers, counted as post-quantum everywhere.</li>
+  <li><strong><a href="/announcements/falcon-multisig/">Falcon multisig.</a></strong> k-of-n Falcon addresses for ordinary coins, up to 16 keys, relayed with up to 5 signers, counted as post-quantum everywhere.</li>
   <li><strong><a href="/bonsai/">Bonsai</a></strong>, the third post-quantum address type beside Falcon and SLH-DSA, on the fast testnet only (<a href="/announcements/bonsai-on-the-fast-testnet/">announcement</a>).</li>
   <li><strong>As <code>ycashd</code>:</strong> the same mempool chain limits and the same HTTP status codes for JSON-RPC errors.</li>
   <li><strong>Sapling no-deposit</strong> is the new name of Sapling withdraw-only; the rule is unchanged.</li>
@@ -19,7 +19,7 @@ banner: beta7.1 | pre-release
   <li><strong>The wallet:</strong> the release carries <a href="/yewd/"><code>yewd</code></a> binaries for the first time, signed with <code>koganyd</code>.</li>
 </ul>
 <h2>Fixed in beta7.1</h2>
-<p>A <code>ycashd</code> peer, and every explorer that reads one, could show a beta7 <code>koganyd</code> a few blocks behind its real height. beta7.1 again announces each new block to every peer. Relay policy only: no consensus, state format or RPC change.</p>
+<p>A <code>ycashd</code> peer, and every explorer that reads one, could show a beta7 <code>koganyd</code> behind its real height: a few blocks on mainnet, tens of blocks on the fast testnet. beta7.1 again announces each new block to every peer. Relay policy only: no consensus, state format or RPC change.</p>
 <h2>What you must do when upgrading</h2>
 <ul>
   <li><strong>From beta7:</strong> stop <code>koganyd</code>, replace the binary and start it on the same state directory. No resync.</li>
