@@ -1,0 +1,70 @@
+<!--
+title: Bonsai
+description: Bonsai (ZPQ-B2SB-160), the hash-based post-quantum signature from the Zcash Zakura team, is the third post-quantum signature option of the Ycash PQREADY upgrade: scheme 0x03 for plain YEC, live on the fast testnet.
+-->
+<div class="container">
+  <header class="page-head">
+    <p class="eyebrow">PQREADY · third signature option</p>
+    <h1>Bonsai</h1>
+    <p class="lede">Bonsai (ZPQ-B2SB-160) is a hash-based post-quantum signature scheme with a 40-byte public key. Ycash carries it as the third signature option of <code>OP_CHECKPQSIG</code>, beside Falcon-512 and SLH-DSA, for plain YEC. It runs on the public fast testnet; mainnet has no Bonsai height.</p>
+  </header>
+  <div class="column prose section-end">
+    <div class="notice"><p><strong>Test networks only, beta software.</strong> Blocks on the fast testnet (<code>testnet-yb-fast</code>) may hold Bonsai spends from height 510,400, and wallets and relay use them from height 543,210. Mainnet and the normal testnet set no Bonsai height. PQREADY is a proposal and has not been adopted by the Ycash Foundation.</p></div>
+
+    <h2 id="credit">From the Zcash Zakura team</h2>
+    <p>Bonsai is the work of the team behind <a href="https://github.com/zakura-core/zakura" rel="noopener">Zakura</a>, the Rust Zcash full node that Kogany is built on. They designed the scheme, specified it in <a href="https://zips.z.cash/zip-0274" rel="noopener">ZIP 274, "Bonsai: A Post-Quantum Transparent Signature Scheme"</a>, published the library <a href="https://github.com/valargroup/bonsai" rel="noopener"><code>zpq-blake2-160</code></a> under the Apache-2.0 licence, and first shipped Bonsai in <a href="https://github.com/zakura-core/zakura/releases/tag/v1.9.2" rel="noopener">Zakura v1.9.2</a> (10 December 2026), the release that brought NU8 to the Zcash testnet.</p>
+    <p>Thank you to the Zakura team. A small, hash-based signature with a careful specification, published test vectors and a verifier that needs no allocator is a real gift to every chain that wants transparent coins to outlast the quantum era. Ycash uses their published library, pinned at version 0.4.0, in both <code>ycashd</code> and <code>koganyd</code>.</p>
+
+    <h2 id="what">What it is</h2>
+    <p>Bonsai is a stateful hash-based signature: its security rests on the BLAKE2 hash function, not on elliptic curves or lattices. Each key can make a fixed number of signatures, its <strong>signature budget</strong>, and the wallet counts every signature it makes.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th></th><th>Bonsai on Ycash</th></tr></thead>
+      <tbody>
+        <tr><td>Scheme id · address letter</td><td><code>0x03</code> · <code>b</code></td></tr>
+        <tr><td>Public key</td><td>40 bytes</td></tr>
+        <tr><td>Signature</td><td>7,812 bytes, deterministic</td></tr>
+        <tr><td>Spending input</td><td>7,945 bytes (a scriptSig of 7,902 bytes)</td></tr>
+        <tr><td>Signature budget</td><td>2<sup>21</sup> = 2,097,152 signatures per key (regular mode, the default); 2<sup>28</sup> in custody mode, for pools</td></tr>
+        <tr><td>Used for</td><td>Plain YEC: <code>getnewaddress "pqbonsai"</code></td></tr>
+        <tr><td>Addresses</td><td><code>sqb…</code> (mainnet form), <code>tqb…</code> (testnet), <code>rqb…</code> (regtest)</td></tr>
+      </tbody>
+    </table></div>
+    <p>The mode is part of the key: one seed gives a different public key, and a different address, in each mode. A regular key at one payment a minute would last about four years; at one a day, several thousand years.</p>
+
+    <h2 id="ycash">What Ycash adapted</h2>
+    <ul>
+      <li><strong>A third scheme of <code>OP_CHECKPQSIG</code>.</strong> Ycash is a transparent and shielded chain without Zcash's v7 transactions. Bonsai joins the existing post-quantum opcode (<code>0xc2</code>) as scheme <code>0x03</code>: the same 35-byte output, <code>&lt;keyHash&gt; OP_3 OP_CHECKPQSIG</code>, with <code>keyHash = SHA256(0x03 ‖ pk)</code>, and the same ZIP-243 signature hash of version-4 transactions as the other two schemes. No new opcode, transaction field or branch ID.</li>
+      <li><strong>Bound to Ycash.</strong> Ycash signs and verifies with its own context string, <code>YcashT</code>, so a Ycash Bonsai signature is never valid under another chain's context.</li>
+      <li><strong>Plain YEC only.</strong> Vault owners, YED holders and price tags keep Falcon-512 and SLH-DSA.</li>
+      <li><strong>Inside PQREADY.</strong> Bonsai is a height parameter of the PQREADY upgrade, with a script flag of its own; on the fast testnet it applies from PQREADY's own height, 510,400.</li>
+      <li><strong>Shared signatures.</strong> A Bonsai key takes part in <a href="/announcements/shared-post-quantum-signatures/">shared signatures</a>: the coins of one Bonsai address in a transaction carry one signature, and each further coin adds 41 bytes. Three coins took 8,090 bytes in a measured run.</li>
+      <li><strong>Both node lines.</strong> <code>ycashd</code> 6.25.0-beta7 and <code>koganyd</code> v1.9.0-ycash.beta7 carry the same rule.</li>
+    </ul>
+
+    <h2 id="wallet">The wallet and the signature budget</h2>
+    <ul>
+      <li>Bonsai keys come from the wallet seed (HKDF-SHA256), so the usual seed backup covers them.</li>
+      <li><strong>Count first, then sign.</strong> Before every signature the wallet writes the new count to disk. Only then does it sign, twice, and compare the two results before it releases the signature. A key at its budget signs nothing more (<code>pqbonsai-signature-limit</code>).</li>
+      <li><code>validateaddress</code> shows an own key's count: <code>"pqsignatures": {"used", "limit", "mode", "exact"}</code>. At half the budget the wallet writes a warning to its log: time to move the coins to a new key.</li>
+      <li>After a restore from the seed, the count starts at the key's signatures on the chain plus a margin of 1,024.</li>
+      <li>Keep each Bonsai seed in one wallet: every copy of a wallet keeps its own count.</li>
+      <li>A Bonsai coin enters <a href="/yugen/">Yugen</a> by a leaf deposit (<code>z_sendmany</code> to the Yugen address).</li>
+    </ul>
+
+    <h2 id="try">Try it on the fast testnet</h2>
+    <p>With <code>ycashd</code> 6.25.0-beta7 (<a href="/download/#ycash6">download and verify</a>), synced on the fast testnet:</p>
+    <div class="code"><div class="code-bar"><span class="file">ycashd 6.25.0-beta7 · fast testnet</span><span class="spacer"></span><button class="copy-btn" type="button" data-copy-target="bonsai-try">Copy</button></div>
+<pre id="bonsai-try">./ycash-cli -datadir=$HOME/.ycash-fast getblockchaininfo        <span class="c"># pqfeatures.bonsai.nextblock: true</span>
+./ycash-cli -datadir=$HOME/.ycash-fast getnewaddress <span class="s">"pqbonsai"</span>    <span class="c"># tqb…</span>
+./ycash-cli -datadir=$HOME/.ycash-fast validateaddress <span class="s">&lt;tqb…&gt;</span>       <span class="c"># pqscheme 3, "Bonsai", pqsignatures</span>
+./ycash-cli -datadir=$HOME/.ycash-fast z_sendmany <span class="s">&lt;tqb…&gt;</span> <span class="s">'[{"address": "&lt;to&gt;", "amount": 0.1}]'</span> 1</pre></div>
+    <p>With Kogany, the <a href="/yewd/"><code>yewd</code></a> wallet in the same release makes and spends Bonsai addresses.</p>
+
+    <h2 id="sources">Sources</h2>
+    <ul>
+      <li>Upstream: <a href="https://zips.z.cash/zip-0274" rel="noopener">ZIP 274, Bonsai</a> · <a href="https://zips.z.cash/zip-0273" rel="noopener">ZIP 273, Post-Quantum Transparent Protocol</a> · <a href="https://github.com/valargroup/bonsai" rel="noopener">the Bonsai library</a> · <a href="https://github.com/zakura-core/zakura/releases/tag/v1.9.2" rel="noopener">Zakura v1.9.2</a></li>
+      <li>Ycash: <a href="https://github.com/boyfromcave/ycash6/blob/v6.25.0-beta7/doc/pq-bonsai.md" rel="noopener">Bonsai keys in the wallet</a> · <a href="https://github.com/boyfromcave/ycash6/blob/v6.25.0-beta7/doc/release-notes/release-notes-6.25.0-beta7.md" rel="noopener"><code>ycashd</code> 6.25.0-beta7 release notes</a> · <a href="https://github.com/boyfromcave/kogany/blob/v1.9.0-ycash.beta7.1/doc/release-notes/v1.9.0-ycash.beta7.md" rel="noopener"><code>koganyd</code> v1.9.0-ycash.beta7 release notes</a></li>
+      <li>On this site: <a href="/quantum/">the three post-quantum options compared</a> · <a href="/announcements/bonsai-on-the-fast-testnet/">Bonsai is live on the fast testnet</a></li>
+    </ul>
+  </div>
+</div>
