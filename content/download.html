@@ -1,6 +1,6 @@
 <!--
 title: Download
-description: Pre-release node binaries for Kogany (koganyd v1.8.0-ycash.beta6.1) and Ycash6 (ycashd v6.24.1-beta6), and the YecWallet desktop wallet, with download, verification and fast-testnet steps.
+description: Pre-release node binaries for Kogany (koganyd v1.9.0-ycash.beta7.1, with the yewd wallet) and Ycash6 (ycashd v6.25.0-beta7), and the YecWallet desktop wallet, with download, verification and fast-testnet steps.
 -->
 <div class="container">
   <header class="page-head">
@@ -8,66 +8,68 @@ description: Pre-release node binaries for Kogany (koganyd v1.8.0-ycash.beta6.1)
     <p class="lede">Pre-release node binaries from GitHub, with the steps to verify and run them.</p>
   </header>
 
-  <div class="notice column"><p><strong>Pre-release, for testing.</strong> No mainnet activation height is set for the vault upgrade.</p></div>
+  <div class="notice column"><p><strong>Pre-release, for testing.</strong> No mainnet activation height is set for PQREADY, the vault upgrade, Yugen or Bonsai.</p></div>
 
   <div class="snap-tabs" data-tabs>
     <div class="snap-tablist" role="tablist" aria-label="Node">
       <button type="button" role="tab" id="tab-kogany" aria-controls="kogany" aria-selected="true" tabindex="0"><b>Kogany</b><span>koganyd</span></button>
-      <button type="button" role="tab" id="tab-ycash6" aria-controls="ycash6" aria-selected="false" tabindex="-1"><b>Ycash6</b><span>ycashd 6.24.x</span></button>
+      <button type="button" role="tab" id="tab-ycash6" aria-controls="ycash6" aria-selected="false" tabindex="-1"><b>Ycash6</b><span>ycashd 6.25.x</span></button>
       <button type="button" role="tab" id="tab-yecwallet" aria-controls="yecwallet" aria-selected="false" tabindex="-1"><b>YecWallet</b><span>desktop wallet</span></button>
     </div>
 
     <section class="snap-panel dl-panel" id="kogany" data-tab-panel>
       <header class="snap-panel-head"><h2>Kogany</h2></header>
       <div class="dl-top">
-        <h3><a href="https://github.com/boyfromcave/kogany/releases/tag/v1.8.0-ycash.beta6.1" rel="noopener">koganyd v1.8.0-ycash.beta6.1</a></h3>
-        <ul class="snap-facts"><li>5 Dec 2026</li><li>pre-release</li><li>Rust, on Zakura</li></ul>
+        <h3><a href="https://github.com/boyfromcave/kogany/releases/tag/v1.9.0-ycash.beta7.1" rel="noopener">koganyd v1.9.0-ycash.beta7.1</a></h3>
+        <ul class="snap-facts"><li>28 Dec 2026</li><li>pre-release</li><li>Rust, on Zakura</li><li>with <code>yewd</code></li></ul>
       </div>
       <div class="table-wrap"><table class="dl-assets">
         <thead><tr><th>Platform</th><th>File</th><th class="r">Size</th></tr></thead>
         <tbody>
-          <tr><td>Linux x86_64</td><td><a href="https://github.com/boyfromcave/kogany/releases/download/v1.8.0-ycash.beta6.1/koganyd_v1.8.0-ycash.beta6.1_linux-x86_64.tar.gz"><code>koganyd_v1.8.0-ycash.beta6.1_linux-x86_64.tar.gz</code></a></td><td class="r">22.0 MB</td></tr>
-          <tr><td>Linux aarch64</td><td><a href="https://github.com/boyfromcave/kogany/releases/download/v1.8.0-ycash.beta6.1/koganyd_v1.8.0-ycash.beta6.1_linux-aarch64.tar.gz"><code>koganyd_v1.8.0-ycash.beta6.1_linux-aarch64.tar.gz</code></a></td><td class="r">22.3 MB</td></tr>
-          <tr><td>macOS Apple silicon</td><td><a href="https://github.com/boyfromcave/kogany/releases/download/v1.8.0-ycash.beta6.1/koganyd_v1.8.0-ycash.beta6.1_macos-aarch64.tar.gz"><code>koganyd_v1.8.0-ycash.beta6.1_macos-aarch64.tar.gz</code></a></td><td class="r">20.8 MB</td></tr>
-          <tr><td>Checksums</td><td><a href="https://github.com/boyfromcave/kogany/releases/download/v1.8.0-ycash.beta6.1/SHA256SUMS"><code>SHA256SUMS</code></a>, <a href="https://github.com/boyfromcave/kogany/releases/download/v1.8.0-ycash.beta6.1/SHA256SUMS.cosign.bundle"><code>SHA256SUMS.cosign.bundle</code></a></td><td class="r">—</td></tr>
+          <tr><td>Linux x86_64</td><td><a href="https://github.com/boyfromcave/kogany/releases/download/v1.9.0-ycash.beta7.1/koganyd_v1.9.0-ycash.beta7.1_linux-x86_64.tar.gz"><code>koganyd_v1.9.0-ycash.beta7.1_linux-x86_64.tar.gz</code></a></td><td class="r">22.7 MB</td></tr>
+          <tr><td>Linux aarch64</td><td><a href="https://github.com/boyfromcave/kogany/releases/download/v1.9.0-ycash.beta7.1/koganyd_v1.9.0-ycash.beta7.1_linux-aarch64.tar.gz"><code>koganyd_v1.9.0-ycash.beta7.1_linux-aarch64.tar.gz</code></a></td><td class="r">24.2 MB</td></tr>
+          <tr><td>macOS Apple silicon</td><td><a href="https://github.com/boyfromcave/kogany/releases/download/v1.9.0-ycash.beta7.1/koganyd_v1.9.0-ycash.beta7.1_macos-aarch64.tar.gz"><code>koganyd_v1.9.0-ycash.beta7.1_macos-aarch64.tar.gz</code></a></td><td class="r">22.5 MB</td></tr>
+          <tr><td>Wallet, Linux x86_64</td><td><a href="https://github.com/boyfromcave/kogany/releases/download/v1.9.0-ycash.beta7.1/yewd_v1.9.0-ycash.beta7.1_linux-x86_64.tar.gz"><code>yewd_v1.9.0-ycash.beta7.1_linux-x86_64.tar.gz</code></a></td><td class="r">12.1 MB</td></tr>
+          <tr><td>Wallet, Linux aarch64</td><td><a href="https://github.com/boyfromcave/kogany/releases/download/v1.9.0-ycash.beta7.1/yewd_v1.9.0-ycash.beta7.1_linux-aarch64.tar.gz"><code>yewd_v1.9.0-ycash.beta7.1_linux-aarch64.tar.gz</code></a></td><td class="r">11.1 MB</td></tr>
+          <tr><td>Wallet, macOS Apple silicon</td><td><a href="https://github.com/boyfromcave/kogany/releases/download/v1.9.0-ycash.beta7.1/yewd_v1.9.0-ycash.beta7.1_macos-aarch64.tar.gz"><code>yewd_v1.9.0-ycash.beta7.1_macos-aarch64.tar.gz</code></a></td><td class="r">10.7 MB</td></tr>
+          <tr><td>Checksums</td><td><a href="https://github.com/boyfromcave/kogany/releases/download/v1.9.0-ycash.beta7.1/SHA256SUMS"><code>SHA256SUMS</code></a>, <a href="https://github.com/boyfromcave/kogany/releases/download/v1.9.0-ycash.beta7.1/SHA256SUMS.minisig"><code>SHA256SUMS.minisig</code></a></td><td class="r">—</td></tr>
         </tbody>
       </table></div>
 
       <div class="code snap-restore" data-cmd><div class="code-bar"><span class="file">Download, verify, run on the fast testnet</span><span class="seg-sep"></span><div class="seg" role="tablist" aria-label="Platform"><button type="button" role="tab" aria-selected="true" data-cmd-family="k-linux-x86_64">Linux x86_64</button><button type="button" role="tab" aria-selected="false" data-cmd-family="k-linux-aarch64">Linux aarch64</button><button type="button" role="tab" aria-selected="false" data-cmd-family="k-macos-aarch64">macOS</button></div><span class="spacer"></span><button class="copy-btn" type="button" data-copy-visible>Copy</button></div>
-<pre id="cmd-kogany"><span class="c"># 1 · download your platform's archive and the checksums</span>
+<pre id="cmd-kogany"><span class="c"># 1 · download your platform's archive and the signed checksums</span>
 <span class="c dl-nojs"># every platform's line shows: keep only yours
-</span>V=<span class="s">v1.8.0-ycash.beta6.1</span>
+</span>V=<span class="s">v1.9.0-ycash.beta7.1</span>
 <span data-only="k-linux-x86_64">P=<span class="s">linux-x86_64</span></span><span data-only="k-linux-aarch64">P=<span class="s">linux-aarch64</span></span><span data-only="k-macos-aarch64">P=<span class="s">macos-aarch64</span></span>
-<span class="k">for</span> f <span class="k">in</span> SHA256SUMS SHA256SUMS.cosign.bundle koganyd_${V}_${P}.tar.gz; <span class="k">do</span>
+<span class="k">for</span> f <span class="k">in</span> SHA256SUMS SHA256SUMS.minisig koganyd_${V}_${P}.tar.gz; <span class="k">do</span>
   <span class="k">curl</span> -fLO https://github.com/boyfromcave/kogany/releases/download/$V/$f
 <span class="k">done</span>
 
-<span class="c"># 2 · checksum, cosign signature, build provenance</span>
+<span class="c"># 2 · Ycash release key, then the checksum</span>
+<span class="k">minisign</span> -Vm SHA256SUMS -P <span class="s">RWQYr5PFpiPJAigk86vf89bPYrJCXj5tskgRAPRYFsEXyciZo8dveOGQ</span>
 <span data-only="k-linux-x86_64"><span class="k">sha256sum</span> -c SHA256SUMS --ignore-missing</span><span data-only="k-linux-aarch64"><span class="k">sha256sum</span> -c SHA256SUMS --ignore-missing</span><span data-only="k-macos-aarch64"><span class="k">shasum</span> -a 256 -c SHA256SUMS --ignore-missing</span>
-<span class="k">cosign</span> verify-blob --bundle <span class="s">SHA256SUMS.cosign.bundle</span> \
-  --certificate-identity <span class="s">https://github.com/boyfromcave/kogany/.github/workflows/kogany-release.yml@refs/tags/v1.8.0-ycash.beta6.1</span> \
-  --certificate-oidc-issuer <span class="s">https://token.actions.githubusercontent.com</span> SHA256SUMS
-<span class="k">gh</span> attestation verify koganyd_${V}_${P}.tar.gz -R boyfromcave/kogany
 
 <span class="c"># 3 · run on the fast testnet (no testnet peers are built in: name the seed)</span>
 <span class="k">tar</span> xzf koganyd_${V}_${P}.tar.gz <span class="k">&amp;&amp;</span> <span class="k">cd</span> koganyd_${V}_${P}
 <span class="k">printf</span> <span class="s">'[network]\nnetwork = "Testnet"\nlisten_addr = "[::]"\ninitial_testnet_peers = ["fastnet-seed.ycash.team:18833"]\n\n[rpc]\nlisten_addr = "127.0.0.1:18832"\n'</span> &gt; testnet.toml
 ./koganyd -c testnet.toml start</pre></div>
 
-      <p class="snap-note">Expect <code>OK</code>, <code>Verified OK</code> and a passing attestation. <code>koganyd</code> has no wallet: use <a href="/yewd/"><code>yewd</code></a>. Not yet a qualified Ycash node line.</p>
-      <p class="snap-note"><strong>Upgrading from beta6:</strong> a fix release with no consensus, database format or RPC change. A node now keeps the stored proofs of Yugen blocks when it is restored from a backup and when it reads back blocks it has already finalized. Replace the binary and restart on the existing data directory. Upgrade every fast-testnet node. A beta6 node that has already lost these proofs, and stops at a Yugen block it cannot connect again, needs a resync or a restore from a snapshot.</p>
-      <p class="snap-note"><strong>Upgrading from beta5:</strong> no resync and no consensus change: beta5 and beta6 agree on every block, and Yugen still activates on the fast testnet at 513,488. Upgrade fast-testnet nodes that mine, so they accept Yugen bundles relayed by peers. Point <a href="/yewd/"><code>yewd</code></a> at a bundler (<code class="wrap">-yugenbundler=https://fastnet-bundler.ycash.team/wallet</code>) so Yugen sends go through a bundler first. <code>rpcversion</code> is 13.</p>
+      <p class="snap-note">Expect <code>Signature and comment signature verified</code> and <code>OK</code>. The same signed <code>SHA256SUMS</code> covers the <code>yewd</code> wallet archives. <code>koganyd</code> has no wallet of its own: use <a href="/yewd/"><code>yewd</code></a>, now shipped as binaries in this release. Not yet a qualified Ycash node line.</p>
+      <p class="snap-note"><strong>What is in beta7:</strong> <a href="/announcements/shared-post-quantum-signatures/">shared post-quantum signatures</a>, <a href="/announcements/falcon-multisig/">Falcon multisig</a> and <a href="/bonsai/">Bonsai</a>, all within PQREADY, in step with <code>ycashd</code> 6.25.0-beta7; a sync with upstream Zakura v1.8.9; and the first <code>yewd</code> binaries. <code>rpcversion</code> is 15. beta7.1 is a point release with no consensus, state format or RPC change: it announces new blocks to <code>ycashd</code> peers, so they and the explorers show a <code>koganyd</code> at its real height.</p>
+      <p class="snap-note"><strong>Upgrading from beta7:</strong> stop <code>koganyd</code>, replace the binary and start it on the same state directory. No resync.</p>
+      <p class="snap-note"><strong>Upgrading from an older release:</strong> follow the <a href="https://github.com/boyfromcave/kogany/blob/v1.9.0-ycash.beta7.1/doc/release-notes/v1.9.0-ycash.beta7.md" rel="noopener">beta7 notes</a>. Update light-wallet servers and wallets first, since they must accept <code>rpcversion</code> 15. From v1.9.0-ycash.beta6 the state directory opens with no migration. On the fast testnet, nodes ask peers for protocol version 270400 from tip 543,209, so every fast-testnet node runs beta7 or later. Mainnet and the normal testnet: optional.</p>
 
       <details class="snap-more">
         <summary>Platforms, ports, source build</summary>
-        <p>No Windows or Intel macOS build. Linux needs glibc 2.39 (Ubuntu 24.04 or newer); its debug info is separate (<code>…debug.tar.gz</code>: put <code>koganyd.debug</code> beside <code>koganyd</code>). Each archive has an SPDX SBOM and a <code>README.txt</code>.</p>
-        <p>Ports: mainnet 8833 / RPC 8832; fast testnet 18833 / 18832; slow testnet 18933 / 18932. <code>network = "TestnetSlow"</code> or <code>"TestnetLegacy"</code> selects the shadow forks of mainnet.</p>
-        <p>The cosign signature is keyless: its identity is the tag-push run of <code>kogany-release.yml</code>. Kogany is signed with cosign, not the Ycash release minisign key.</p>
+        <p>No Windows or Intel macOS build. Linux needs glibc 2.39 (Ubuntu 24.04 or newer); its debug info is separate (<code>…debug.tar.gz</code>: put <code>koganyd.debug</code> beside <code>koganyd</code>). Each archive has an SPDX SBOM.</p>
+        <p>macOS binaries are not notarized: after a browser download run <code>xattr -d com.apple.quarantine koganyd</code> in the unpacked directory (and <code>xattr -d com.apple.quarantine yewd yewd-signer</code> for the wallet). A file fetched with <code>curl</code> or <code>gh</code> has no quarantine mark.</p>
+        <p>Ports: mainnet 8833 / RPC 8832; fast testnet 18833 / 18832; slow testnet 18933 / 18932. <code>network = "TestnetSlow"</code> or <code>"TestnetLegacy"</code> selects the shadow forks of mainnet. To run <code>yewd</code> beside it, give <code>koganyd</code>'s RPC another loopback port; the release notes have the steps.</p>
+        <p>The beta7 releases are signed with the Ycash release minisign key (<code>02C923A6C593AF18</code>, <a href="/keys/ycash-release.pub">public key</a>). Their macOS builds were made outside GitHub Actions from the same tagged commit, so these releases carry no cosign bundle or GitHub build provenance; earlier Kogany releases were signed with keyless cosign.</p>
         <div class="code"><div class="code-bar"><span class="file">Build from source</span><span class="spacer"></span><button class="copy-btn" type="button" data-copy-target="kogany-src">Copy</button></div>
 <pre id="kogany-src"><span class="k">git</span> clone https://github.com/boyfromcave/kogany
-<span class="k">cd</span> kogany <span class="k">&amp;&amp;</span> <span class="k">git</span> checkout v1.8.0-ycash.beta6.1
+<span class="k">cd</span> kogany <span class="k">&amp;&amp;</span> <span class="k">git</span> checkout v1.9.0-ycash.beta7.1
 <span class="k">cargo</span> build --release --locked -p kogany --bin koganyd --features ycash</pre></div>
-        <p>Without <code>--features ycash</code> the build is upstream Zakura's Zcash node. Not on crates.io; no installer yet. Earlier: <a href="https://github.com/boyfromcave/kogany/releases/tag/v1.8.0-ycash.beta6" rel="noopener">v1.8.0-ycash.beta6</a> (5 Dec 2026), <a href="https://github.com/boyfromcave/kogany/releases/tag/v1.8.0-ycash.beta5" rel="noopener">v1.8.0-ycash.beta5</a> (1 Dec 2026), <a href="https://github.com/boyfromcave/kogany/releases/tag/v1.8.0-ycash.beta3" rel="noopener">v1.8.0-ycash.beta3</a> (17 Nov 2026), <a href="https://github.com/boyfromcave/kogany/releases/tag/v1.8.0-ycash.beta2" rel="noopener">v1.8.0-ycash.beta2</a> (13 Nov 2026), <a href="https://github.com/boyfromcave/kogany/releases/tag/v1.8.0-ycash.beta1" rel="noopener">v1.8.0-ycash.beta1</a> (5 Nov 2026).</p>
+        <p>Without <code>--features ycash</code> the build is upstream Zakura's Zcash node. Not on crates.io; no installer yet. Earlier: <a href="https://github.com/boyfromcave/kogany/releases/tag/v1.9.0-ycash.beta7" rel="noopener">v1.9.0-ycash.beta7</a> (28 Dec 2026), <a href="https://github.com/boyfromcave/kogany/releases/tag/v1.9.0-ycash.beta6" rel="noopener">v1.9.0-ycash.beta6</a> (15 Dec 2026), <a href="https://github.com/boyfromcave/kogany/releases/tag/v1.8.0-ycash.beta6.1" rel="noopener">v1.8.0-ycash.beta6.1</a> (7 Dec 2026), <a href="https://github.com/boyfromcave/kogany/releases/tag/v1.8.0-ycash.beta6" rel="noopener">v1.8.0-ycash.beta6</a> (5 Dec 2026), <a href="https://github.com/boyfromcave/kogany/releases/tag/v1.8.0-ycash.beta5" rel="noopener">v1.8.0-ycash.beta5</a> (1 Dec 2026), <a href="https://github.com/boyfromcave/kogany/releases/tag/v1.8.0-ycash.beta3" rel="noopener">v1.8.0-ycash.beta3</a> (17 Nov 2026), <a href="https://github.com/boyfromcave/kogany/releases/tag/v1.8.0-ycash.beta2" rel="noopener">v1.8.0-ycash.beta2</a> (13 Nov 2026), <a href="https://github.com/boyfromcave/kogany/releases/tag/v1.8.0-ycash.beta1" rel="noopener">v1.8.0-ycash.beta1</a> (5 Nov 2026).</p>
       </details>
 
       <p class="small muted">Only official source: <a href="https://github.com/boyfromcave/kogany/releases" rel="noopener">GitHub releases</a> · <a href="/snapshots/#kogany">Kogany snapshots</a> · <a href="https://github.com/boyfromcave/kogany/issues" rel="noopener">report a problem</a></p>
@@ -76,24 +78,24 @@ description: Pre-release node binaries for Kogany (koganyd v1.8.0-ycash.beta6.1)
     <section class="snap-panel dl-panel" id="ycash6" data-tab-panel>
       <header class="snap-panel-head"><h2>Ycash6</h2></header>
       <div class="dl-top">
-        <h3><a href="https://github.com/boyfromcave/ycash6/releases/tag/v6.24.1-beta6" rel="noopener">ycashd v6.24.1-beta6</a></h3>
-        <ul class="snap-facts"><li>5 Dec 2026</li><li>pre-release</li><li>C++, on Zcash 6.x</li></ul>
+        <h3><a href="https://github.com/boyfromcave/ycash6/releases/tag/v6.25.0-beta7" rel="noopener">ycashd v6.25.0-beta7</a></h3>
+        <ul class="snap-facts"><li>28 Dec 2026</li><li>pre-release</li><li>C++, on Zcash 6.x</li></ul>
       </div>
       <div class="table-wrap"><table class="dl-assets">
         <thead><tr><th>Platform</th><th>File</th><th class="r">Size</th></tr></thead>
         <tbody>
-          <tr><td>Linux x86_64</td><td><a href="https://github.com/boyfromcave/ycash6/releases/download/v6.24.1-beta6/ycashd_v6.24.1-beta6_linux_x86_64.tar.gz"><code>ycashd_v6.24.1-beta6_linux_x86_64.tar.gz</code></a></td><td class="r">184.7 MB</td></tr>
-          <tr><td>Linux aarch64</td><td><a href="https://github.com/boyfromcave/ycash6/releases/download/v6.24.1-beta6/ycashd_v6.24.1-beta6_linux_aarch64.tar.gz"><code>ycashd_v6.24.1-beta6_linux_aarch64.tar.gz</code></a></td><td class="r">182.6 MB</td></tr>
-          <tr><td>macOS Apple silicon</td><td><a href="https://github.com/boyfromcave/ycash6/releases/download/v6.24.1-beta6/ycashd_v6.24.1-beta6_macos_aarch64.tar.gz"><code>ycashd_v6.24.1-beta6_macos_aarch64.tar.gz</code></a></td><td class="r">70.9 MB</td></tr>
-          <tr><td>macOS Intel <span class="muted">(best effort)</span></td><td><a href="https://github.com/boyfromcave/ycash6/releases/download/v6.24.1-beta6/ycashd_v6.24.1-beta6_macos_x86_64.tar.gz"><code>ycashd_v6.24.1-beta6_macos_x86_64.tar.gz</code></a></td><td class="r">71.7 MB</td></tr>
-          <tr><td>Checksums</td><td><a href="https://github.com/boyfromcave/ycash6/releases/download/v6.24.1-beta6/SHA256SUMS"><code>SHA256SUMS</code></a>, <a href="https://github.com/boyfromcave/ycash6/releases/download/v6.24.1-beta6/SHA256SUMS.minisig"><code>.minisig</code></a>, <a href="https://github.com/boyfromcave/ycash6/releases/download/v6.24.1-beta6/SHA256SUMS.cosign.bundle"><code>.cosign.bundle</code></a></td><td class="r">—</td></tr>
+          <tr><td>Linux x86_64</td><td><a href="https://github.com/boyfromcave/ycash6/releases/download/v6.25.0-beta7/ycashd_v6.25.0-beta7_linux_x86_64.tar.gz"><code>ycashd_v6.25.0-beta7_linux_x86_64.tar.gz</code></a></td><td class="r">186.7 MB</td></tr>
+          <tr><td>Linux aarch64</td><td><a href="https://github.com/boyfromcave/ycash6/releases/download/v6.25.0-beta7/ycashd_v6.25.0-beta7_linux_aarch64.tar.gz"><code>ycashd_v6.25.0-beta7_linux_aarch64.tar.gz</code></a></td><td class="r">184.7 MB</td></tr>
+          <tr><td>macOS Apple silicon</td><td><a href="https://github.com/boyfromcave/ycash6/releases/download/v6.25.0-beta7/ycashd_v6.25.0-beta7_macos_aarch64.tar.gz"><code>ycashd_v6.25.0-beta7_macos_aarch64.tar.gz</code></a></td><td class="r">72.9 MB</td></tr>
+          <tr><td>macOS Intel <span class="muted">(best effort)</span></td><td><a href="https://github.com/boyfromcave/ycash6/releases/download/v6.25.0-beta7/ycashd_v6.25.0-beta7_macos_x86_64.tar.gz"><code>ycashd_v6.25.0-beta7_macos_x86_64.tar.gz</code></a></td><td class="r">73.8 MB</td></tr>
+          <tr><td>Checksums</td><td><a href="https://github.com/boyfromcave/ycash6/releases/download/v6.25.0-beta7/SHA256SUMS"><code>SHA256SUMS</code></a>, <a href="https://github.com/boyfromcave/ycash6/releases/download/v6.25.0-beta7/SHA256SUMS.minisig"><code>.minisig</code></a>, <a href="https://github.com/boyfromcave/ycash6/releases/download/v6.25.0-beta7/SHA256SUMS.cosign.bundle"><code>.cosign.bundle</code></a></td><td class="r">—</td></tr>
         </tbody>
       </table></div>
 
       <div class="code snap-restore" data-cmd><div class="code-bar"><span class="file">Download, verify, run on the fast testnet</span><span class="seg-sep"></span><div class="seg" role="tablist" aria-label="Platform"><button type="button" role="tab" aria-selected="true" data-cmd-family="y-linux_x86_64">Linux x86_64</button><button type="button" role="tab" aria-selected="false" data-cmd-family="y-linux_aarch64">Linux aarch64</button><button type="button" role="tab" aria-selected="false" data-cmd-family="y-macos_aarch64">macOS</button></div><span class="spacer"></span><button class="copy-btn" type="button" data-copy-visible>Copy</button></div>
 <pre id="cmd-ycash6"><span class="c"># 1 · download your package and the signed checksums (P can also be macos_x86_64)</span>
 <span class="c dl-nojs"># every platform's line shows: keep only yours
-</span>V=<span class="s">v6.24.1-beta6</span>
+</span>V=<span class="s">v6.25.0-beta7</span>
 <span data-only="y-linux_x86_64">P=<span class="s">linux_x86_64</span></span><span data-only="y-linux_aarch64">P=<span class="s">linux_aarch64</span></span><span data-only="y-macos_aarch64">P=<span class="s">macos_aarch64</span></span>
 <span class="k">for</span> f <span class="k">in</span> SHA256SUMS SHA256SUMS.minisig SHA256SUMS.cosign.bundle ycashd_${V}_${P}.tar.gz; <span class="k">do</span>
   <span class="k">curl</span> -fLO https://github.com/boyfromcave/ycash6/releases/download/$V/$f
@@ -103,10 +105,10 @@ description: Pre-release node binaries for Kogany (koganyd v1.8.0-ycash.beta6.1)
 <span class="k">minisign</span> -Vm SHA256SUMS -P <span class="s">RWQYr5PFpiPJAigk86vf89bPYrJCXj5tskgRAPRYFsEXyciZo8dveOGQ</span>
 <span data-only="y-linux_x86_64"><span class="k">sha256sum</span> -c --ignore-missing SHA256SUMS</span><span data-only="y-linux_aarch64"><span class="k">sha256sum</span> -c --ignore-missing SHA256SUMS</span><span data-only="y-macos_aarch64"><span class="k">shasum</span> -a 256 -c --ignore-missing SHA256SUMS</span>
 <span class="k">cosign</span> verify-blob --bundle <span class="s">SHA256SUMS.cosign.bundle</span> \
-  --certificate-identity <span class="s">https://github.com/boyfromcave/ycash6/.github/workflows/yellowback-release.yml@refs/tags/v6.24.1-beta6</span> \
+  --certificate-identity <span class="s">https://github.com/boyfromcave/ycash6/.github/workflows/yellowback-release.yml@refs/tags/v6.25.0-beta7</span> \
   --certificate-oidc-issuer <span class="s">https://token.actions.githubusercontent.com</span> SHA256SUMS
 <span class="k">gh</span> attestation verify ycashd_${V}_${P}.tar.gz -R boyfromcave/ycash6 \
-  --source-ref refs/tags/v6.24.1-beta6 \
+  --source-ref refs/tags/v6.25.0-beta7 \
   --signer-workflow boyfromcave/ycash6/.github/workflows/yellowback-release.yml
 
 <span class="c"># 3 · run on the fast testnet (no testnet seed is built in: name one)</span>
@@ -116,14 +118,14 @@ description: Pre-release node binaries for Kogany (koganyd v1.8.0-ycash.beta6.1)
 ./ycashd -datadir=$HOME/.ycash-fast -daemon
 ./ycash-cli -datadir=$HOME/.ycash-fast getblockchaininfo   <span class="c"># chain "test", testnetprofile "fast"</span></pre></div>
 
-      <p class="snap-note">Expect <code>Signature and comment signature verified</code>, <code>OK</code>, <code>Verified OK</code> and exit status 0. Back up <code>wallet.dat</code> first; this release speaks RPC contract version 13.</p>
-      <p class="snap-note"><strong>Upgrading from 6.24.0-beta6:</strong> a fix release with no consensus, database format or RPC change. A node now keeps the stored proofs of Yugen blocks when it rebuilds its block index (<code>-reindex</code>). Replace the binaries and restart on the existing data directory. Upgrade every fast-testnet node. A node that already reindexed on 6.24.0-beta6, and stops at a Yugen block, needs a resync or a restore from a state bundle that includes the proof store.</p>
-      <p class="snap-note"><strong>Upgrading from beta5:</strong> no chain restart and no consensus change; mainnet and the normal testnet need nothing. On the fast testnet, upgrade nodes that mine or serve wallets, so they accept Yugen bundles relayed by peers. Wallets send Yugen payments through a bundler first: set <code>yugenbundler=https://fastnet-bundler.ycash.team/wallet</code> in <code>ycash.conf</code>. Verifying Yugen blocks also needs the separate verifying plan (<code>-yugenbplan</code>, about 6.9 GB) for the packaged <code>b2verify</code>.</p>
+      <p class="snap-note">Expect <code>Signature and comment signature verified</code>, <code>OK</code>, <code>Verified OK</code> and exit status 0. Back up <code>wallet.dat</code> first; this release speaks RPC contract version 15 (<code>getblockchaininfo</code> gains <code>pqfeatures</code>).</p>
+      <p class="snap-note"><strong>What is in 6.25.0-beta7:</strong> <a href="/announcements/shared-post-quantum-signatures/">shared post-quantum signatures</a> (ten SLH-DSA coins in 8,423 bytes), <a href="/announcements/falcon-multisig/">Falcon multisig</a> and <a href="/bonsai/">Bonsai</a>, all within PQREADY, with no new network upgrade and no new branch ID; Sapling withdraw-only is now called Sapling no-deposit, with the rule unchanged; and a direct upgrade path from <code>ycashd</code> 4.5.0.</p>
+      <p class="snap-note"><strong>Upgrading:</strong> update light-wallet servers and wallets first, since they must accept <code>rpcversion</code> 15. A 6.25.0-beta6 data directory opens without <code>-reindex</code>. A 4.5.0 data directory opens with <code>-reindex</code>, once, and keeps <code>wallet.dat</code>'s keys, transactions and balances: back up <code>wallet.dat</code> first. On the fast testnet, nodes ask peers for protocol version 270400 from tip 543,209, so every fast-testnet node, miner and pool runs beta7. A node that sets <code>-yugenhosts</code> names a remote host with <code>https://</code>. Mainnet and the normal testnet: optional. Details in the <a href="https://github.com/boyfromcave/ycash6/blob/v6.25.0-beta7/doc/release-notes/release-notes-6.25.0-beta7.md" rel="noopener">release notes</a>.</p>
 
       <details class="snap-more">
-        <summary>Networks, macOS, known limitations</summary>
+        <summary>Networks, macOS, the reference node</summary>
         <div class="table-wrap"><table>
-          <thead><tr><th>Network</th><th>Select with</th><th>P2P / RPC</th><th>Vault upgrade</th></tr></thead>
+          <thead><tr><th>Network</th><th>Select with</th><th>P2P / RPC</th><th>PQREADY and vault upgrade</th></tr></thead>
           <tbody>
             <tr><td>mainnet</td><td>(default)</td><td>8833 / 8832</td><td>no activation height</td></tr>
             <tr><td>fast testnet</td><td><code>-testnet -testnetprofile=fast</code></td><td>18833 / 18832</td><td>from height 510,400</td></tr>
@@ -132,9 +134,9 @@ description: Pre-release node binaries for Kogany (koganyd v1.8.0-ycash.beta6.1)
           </tbody>
         </table></div>
         <p>Seeds: <code>fastnet-seed</code>, <code>slownet-seed</code>, <code>legacy-seed</code> <code>.ycash.team</code>. The slow and legacy testnets copy mainnet to height 3,079,999: a mainnet-sized sync.</p>
+        <p>Each package holds <code>ycashd</code>, <code>ycash-cli</code>, <code>ycash-tx</code>, <code>ycashd-wallet-tool</code>, the Yugen helpers and <code>b2verify</code>. Verifying Yugen blocks on the fast testnet also needs the verifying plan (<code>-yugenbplan</code>), a separate download.</p>
         <p>macOS binaries are ad-hoc signed, not notarized: after a browser download run <code>xattr -dr com.apple.quarantine .</code> in the unpacked directory (a <code>curl</code> download is not quarantined).</p>
-        <p>Known limitations: no YED attestor set on any public network, so YED cannot be minted on the fast testnet; a deposit mined inside a bundle is not yet shown in the wallet balance; no Windows package in this release. All in the <a href="https://github.com/boyfromcave/ycash6/blob/v6.24.1-beta6/doc/release-notes/release-notes-6.24.1-beta6.md" rel="noopener">release notes</a>.</p>
-        <p>The 4.5.0-lineage reference node, ycash-dd, has no packages: build its tag <a href="https://github.com/boyfromcave/ycash-dd/tree/vault-params/v6.24.1-beta6" rel="noopener"><code>vault-params/v6.24.1-beta6</code></a> from source.</p>
+        <p>The 4.5.0-lineage reference node, ycash-dd, has no packages: build its tag <a href="https://github.com/boyfromcave/ycash-dd/tree/vault-params/v6.25.0-beta7" rel="noopener"><code>vault-params/v6.25.0-beta7</code></a> from source.</p>
       </details>
 
       <p class="small muted">Only official source: <a href="https://github.com/boyfromcave/ycash6/releases" rel="noopener">GitHub releases</a> · <a href="/snapshots/#ycash6">Ycash6 snapshots</a> · <a href="https://github.com/boyfromcave/ycash6/issues" rel="noopener">report a problem</a></p>

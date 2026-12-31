@@ -48,6 +48,7 @@ NAV = [
 # Footer links: the reference pages people look for from anywhere on the site.
 FOOTER_NAV = [
     ("/quantum/", "Post-quantum"),
+    ("/bonsai/", "Bonsai"),
     ("/yugen/", "Yugen"),
     ("/yugen/research/", "Yugen research"),
     ("/yellowback/", "Yellowback"),

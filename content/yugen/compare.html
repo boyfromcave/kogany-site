@@ -115,12 +115,13 @@ description: A factual comparison of Yugen with Zcash's Tachyon proposal and the
     <p class="muted small">Sources, read 5 December 2026: <a href="https://bonsai.zakura.com">bonsai.zakura.com</a>; the <a href="https://github.com/valargroup/bonsai/tree/289d172e3041371f714cc1093eb1f9ab877ffcb4">bonsai repository at commit 289d172e</a> (5 December 2026), its README, <a href="https://github.com/valargroup/bonsai/blob/289d172e3041371f714cc1093eb1f9ab877ffcb4/docs/spec.md">docs/spec.md</a> §8 "Relationship to FIPS 205" and <a href="https://github.com/valargroup/bonsai/blob/289d172e3041371f714cc1093eb1f9ab877ffcb4/docs/security.md">docs/security.md</a>; <a href="https://csrc.nist.gov/pubs/fips/205/final">FIPS 205</a> for the 2<sup>64</sup> limit.</p>
 
     <h2 id="choice">Your choice of signature</h2>
-    <p>A digital signature proves that the owner of a key approved a payment. Ycash offers two post-quantum signature schemes, and they trade size and speed against how conservative their maths is:</p>
+    <p>A digital signature proves that the owner of a key approved a payment. Ycash offers three post-quantum signature schemes for transparent coins, and they trade size and speed against how conservative their maths is:</p>
     <ul>
       <li><strong>SLH-DSA</strong> (FIPS 205, a final standard) relies only on hash functions, the most conservative choice there is. Its signatures are large (7,856 bytes) and slower to check (about 250 microseconds, millionths of a second).</li>
       <li><strong>FN-DSA-512, also called Falcon-512</strong>, relies on lattices. Its signatures are small (666 bytes) and fast to check (about 21–27 microseconds). Its standard, FIPS 206, has not been published yet.</li>
+      <li><strong><a href="/bonsai/">Bonsai</a></strong>, from the Zcash Zakura team, is hash-based too, with a 40-byte public key and 7,812-byte signatures, and a counted budget of signatures per key. Since beta7 it is plain YEC's third option, on test networks only.</li>
     </ul>
-    <p><strong>In short:</strong> for transparent post-quantum coins you choose SLH-DSA or Falcon (FN-DSA-512). Yugen shielded spends use Falcon-512: smaller and cheaper, and still quantum resistant. An SLH-DSA option for Yugen accounts is under consideration.</p>
+    <p><strong>In short:</strong> for transparent post-quantum coins you choose SLH-DSA, Falcon (FN-DSA-512) or, on test networks, Bonsai. Yugen shielded spends use Falcon-512: smaller and cheaper, and still quantum resistant. An SLH-DSA option for Yugen accounts is under consideration.</p>
     <figure class="dgm">
       <svg viewBox="0 0 520 504" role="img" aria-labelledby="dc-t dc-d">
         <title id="dc-t">Which signature guards your coins</title>
@@ -166,7 +167,7 @@ description: A factual comparison of Yugen with Zcash's Tachyon proposal and the
       <figcaption>The choice is real for transparent post-quantum addresses, and the address prefix shows it: <code>sqs…</code> or <code>sqf…</code> for YEC, <code>ybs…</code> or <code>ybf…</code> for YED (<code>tqs…</code>/<code>tqf…</code> and <code>yts…</code>/<code>ytf…</code> on testnet). Inside Yugen there is no such choice today; an SLH-DSA option for Yugen accounts is under consideration.</figcaption>
     </figure>
     <p><strong>Inside Yugen.</strong> Every Yugen account spends with one Falcon-512 key. The signature is checked inside the proof, so neither the signature nor the public key ever appears on the chain. The specification also defines two hedges that are not enabled at launch: Falcon-1024 as a second scheme, and a recovery mode in which a spend needs a recovery key instead of a signature, for use if Falcon were ever broken. Each would be switched on by a later release.</p>
-    <p>More on the two schemes: <a href="/quantum/">post-quantum addresses</a>.</p>
+    <p>More on the three schemes: <a href="/quantum/">post-quantum addresses</a>.</p>
 
     <h2 id="systems">Two proof systems</h2>
     <p>Tachyon relies on one proof system. Yugen requires two, System A (leanVM) and System B (Binius64), with different maths and different code, and a node accepts a bundle only if both proofs pass. A hidden flaw in one system is then not enough to forge money. The cost is real: every payment is proved twice, and the proofs are large. The pair does not help against a flaw in what both share, such as the specification, the binding hashes or Falcon, and against plain brute force two systems cost an attacker only about twice the work of one. <a href="/yugen/#two-systems">How it works</a>.</p>

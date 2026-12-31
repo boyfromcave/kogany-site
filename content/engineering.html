@@ -58,7 +58,7 @@ description: The major engineering efforts inside Kogany — what each one chang
         <div class="n">03</div>
         <span class="label">Cryptography · in testing</span>
         <h2><a href="/announcements/post-quantum-vaults/">Post-Quantum Signatures in Script</a></h2>
-        <p>One opcode, <code>OP_CHECKPQSIG</code>, verifies two schemes: SLH-DSA-SHA2-128s and FN-DSA-512 (Falcon-512). Vault owners sign with SLH-DSA by default, YED holders with FN-DSA-512, and plain YEC can sit at a post-quantum address of either scheme, whose third character names it (<code>sqf…</code>, <code>sqs…</code>). Signatures and keys are pushed in canonical 520-byte chunks, and Kogany verifies with byte copies of the C++ nodes' vendored C.</p>
+        <p>One opcode, <code>OP_CHECKPQSIG</code>, verifies three schemes: SLH-DSA-SHA2-128s, FN-DSA-512 (Falcon-512) and, since beta7, <a href="/bonsai/">Bonsai</a>. Vault owners sign with SLH-DSA by default, YED holders with FN-DSA-512, and plain YEC can sit at a post-quantum address of any of the three, whose third character names it (<code>sqf…</code>, <code>sqs…</code>, <code>sqb…</code>). Signatures and keys are pushed in canonical 520-byte chunks, and Kogany verifies with byte copies of the C++ nodes' vendored C.</p>
         <a class="more" href="/announcements/post-quantum-vaults/">Read about post-quantum signatures</a>
       </div>
       <figure class="illus dark" aria-hidden="true"><svg viewBox="0 0 640 336">

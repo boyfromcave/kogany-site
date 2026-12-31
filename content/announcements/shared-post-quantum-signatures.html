@@ -1,0 +1,29 @@
+<!--
+title: Shared signatures: one post-quantum signature for many coins
+description: Since beta7, all coins of one post-quantum address in a transaction share one signature. On the fast testnet a transaction spent 96 coins in 5,632 bytes, where one signature per coin would have taken about 155.6 KB.
+date: 2026-12-31
+banner: 0x11 | shared signatures
+-->
+<p>Post-quantum signatures are large: a Falcon-512 spend carries a 1,577-byte scriptSig and an SLH-DSA spend 7,938 bytes, against roughly 107 bytes for ECDSA. That is fine for one coin. But a wallet that receives many small payments, or a miner paid at the same address block after block, ends up with many coins at one address, and spending them together used to mean the same public key and a fresh signature for every coin. <strong>Since <code>ycashd</code> 6.25.0-beta7 and <code>koganyd</code> v1.9.0-ycash.beta7, those coins share one signature.</strong></p>
+<h2>How it works</h2>
+<ul>
+  <li>The coins of one post-quantum address in a transaction form a <strong>group</strong>. The first input of the group carries the key and one signature; every other input of the group has an empty scriptSig, 41 bytes in all.</li>
+  <li>The shared signature covers all inputs, all spent coins and all outputs of the transaction. Its hash type is <code>ALL|PQSHARED</code> (<code>0x11</code>), which <code>signrawtransaction</code> also accepts.</li>
+  <li>It works for all three schemes: Falcon-512, SLH-DSA and <a href="/bonsai/">Bonsai</a>. A transaction may hold several groups, one per address, beside ordinary inputs.</li>
+  <li>The wallet groups coins on its own: <code>z_sendmany</code>, <code>z_mergetoaddress</code> and the other send calls use it with no new option.</li>
+  <li>The rule belongs to the PQREADY upgrade: no new network upgrade and no new branch ID. It only allows what was invalid before, so no earlier block changes.</li>
+</ul>
+<h2>Why large post-quantum transactions need it</h2>
+<p>Without sharing, a post-quantum transaction grows by a full key and signature with every coin it spends, and so does its fee. Gathering many coins at once quickly becomes expensive, and very large transactions take a big share of a block. With one signature per address, each further coin costs 41 bytes, so the size, and the size-based fee, barely grow:</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Coins of one address</th><th>SLH-DSA, one signature each</th><th>SLH-DSA, shared</th><th>Falcon-512, one signature each</th><th>Falcon-512, shared</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>8,054 B</td><td>8,054 B</td><td>1,693 B</td><td>1,693 B</td></tr>
+    <tr><td>10</td><td>79,883 B</td><td>8,423 B</td><td>16,273 B</td><td>2,062 B</td></tr>
+    <tr><td>50</td><td>399,123 B</td><td>10,063 B</td><td>81,073 B</td><td>3,702 B</td></tr>
+  </tbody>
+</table></div>
+<p class="muted small">Shared sizes for 1, 10 and 50 coins were measured on regtest in the beta7 test run (one output, ZIP-317 conventional fee); the one-signature-each sizes are computed from the same transaction layout.</p>
+<h2>On the fast testnet</h2>
+<p>Transaction <a href="https://fastnet-explorer.ycash.team/transaction/8e1032f2890357a431bea69a4cafd188346029410a7d0b5cd420cbe887b22fd4" rel="noopener"><code>8e1032f2…b22fd4</code></a>, mined in block 543,216 on 30 December 2026, spent <strong>96 coins</strong> of one Falcon-512 address in <strong>5,632 bytes</strong>: one input with the 1,577-byte signature scriptSig and 95 empty inputs, paying 600 YEC to a Bonsai address with change back to the sender. With one signature per coin the same transaction would take about 155.6 KB (computed: 96 inputs of 1,620 bytes, plus the rest of the transaction).</p>
+<p>Get <code>ycashd</code> 6.25.0-beta7 or <code>koganyd</code> v1.9.0-ycash.beta7.1 on the <a href="/download/">download page</a>. More on the post-quantum options: <a href="/quantum/#shared">post-quantum addresses</a>.</p>

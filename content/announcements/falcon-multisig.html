@@ -1,0 +1,22 @@
+<!--
+title: Falcon multisig: shared post-quantum addresses
+description: Since beta7, Ycash has k-of-n post-quantum addresses: 2 to 16 Falcon-512 keys, spends with up to 5 signers, each person keeping their own key, live on the fast testnet.
+date: 2026-12-31
+banner: k-of-n | Falcon multisig
+-->
+<p><strong>Ycash now has post-quantum multisig.</strong> With <code>ycashd</code> 6.25.0-beta7 and <code>koganyd</code> v1.9.0-ycash.beta7, a group can hold plain YEC at one shared address that moves only when <code>k</code> of its <code>n</code> members sign, every one of them with a Falcon-512 key. It is live on the fast testnet, where wallets and relay use it from height 543,210.</p>
+<h2>What it is</h2>
+<ul>
+  <li><strong>k of n:</strong> from 2 to 16 Falcon keys share an address, and a spend needs from 1 to 5 of them.</li>
+  <li><strong>Addresses:</strong> <code>sqk…</code> in mainnet form, <code>tqk…</code> on the testnets, <code>rqk…</code> on regtest. The address commits to a hash of the policy: <code>k</code> and the sorted keys.</li>
+  <li><strong>Post-quantum everywhere:</strong> the coins count as post-quantum in balances and value pools. The new opcode is <code>OP_CHECKPQMULTISIG</code> (<code>0xc3</code>), part of the PQREADY upgrade, with no new branch ID.</li>
+  <li><strong>For plain YEC.</strong> YED, vault owners and coinbase payouts keep single keys.</li>
+</ul>
+<h2>Each person keeps their own key</h2>
+<p>Nobody hands over a secret. Each member makes a co-signer key in their own wallet and shares only its public address. Anyone can then build the shared address from those addresses and <code>k</code>; because the keys are sorted, every wallet gets the same address. A payment is a file: one member makes it, each signer reads what it pays and adds a signature, and whoever holds it once <code>k</code> have signed sends it. In <code>ycashd</code> these are the <code>pqmultisig_*</code> calls; in Kogany's <a href="/yewd/"><code>yewd</code></a>, the same.</p>
+<p>Keep the policy record beside the seed: the record says who the members are and is needed to spend, so a backup is the seed (or wallet file) and the record.</p>
+<h2>The check code all members compare</h2>
+<p>Before a shared address is used, every member should be sure it is exactly what was agreed: <code>n</code> people, one key each, and the agreed <code>k</code>. The YEW wallet (app and web wallet) shows a <strong>check code</strong> for each shared address: 20 characters in five groups of four, such as <code>JJ02-AGP9-QXWA-14WD-SXEP</code>, derived from the policy. The same keys and <code>k</code> give the same code in every wallet. Each member reads the code out to the others, over a call for example, and the wallet offers the address only after all three ticks: everyone saw the same code, there are <code>n</code> people with one key each, and <code>k</code> is the agreed number. With <code>ycashd</code>, members compare the <code>sqk…</code> address itself in a second channel.</p>
+<h2>Size and fees</h2>
+<p>Each signer adds one Falcon signature. A 2-of-3 input is 3,293 bytes, and the fee follows from the size, as for any post-quantum spend.</p>
+<p>Step-by-step instructions are in the <a href="https://github.com/boyfromcave/ycash6/blob/v6.25.0-beta7/doc/pq-multisig.md" rel="noopener">Falcon multisig guide</a>. Downloads: the <a href="/download/">download page</a>. More on the post-quantum options: <a href="/quantum/#multisig">post-quantum addresses</a>.</p>
