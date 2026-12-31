@@ -1,0 +1,28 @@
+<!--
+title: Kogany v1.9.0-ycash.beta7.1 pre-release
+description: koganyd beta7 and its point release beta7.1 bring shared post-quantum signatures, Falcon multisig and Bonsai, a sync with upstream Zakura, and the first yewd wallet binaries.
+date: 2026-12-28
+banner: beta7.1 | pre-release
+-->
+<p><strong>koganyd v1.9.0-ycash.beta7.1</strong> is out: Kogany, the Ycash node on Zakura, in step with <code>ycashd</code> 6.25.0-beta7. Binaries for Linux (x86_64, aarch64) and macOS (Apple silicon) are on the <a href="https://github.com/boyfromcave/kogany/releases/tag/v1.9.0-ycash.beta7.1" rel="noopener">release page</a>; the <a href="/download/">download page</a> shows how to verify them. beta7 was published the same day; beta7.1 is its point release and the one to run.</p>
+<p><strong>It is a pre-release, for testing.</strong> Kogany is not yet a qualified Ycash node line. Run it on the Ycash testnets only. No activation height for PQREADY, the vault upgrade, Yugen or Bonsai is set on mainnet. Sapling is safe to use today.</p>
+<h2>Upstream Zakura, Ycash first</h2>
+<p>beta7 merges Zakura v1.8.9 and later upstream fixes, while Ycash's own features keep priority: the post-quantum signature schemes, vaults and Yugen. Where an upstream change and a Ycash decision differ, the Ycash decision is kept.</p>
+<h2>New in beta7</h2>
+<ul>
+  <li><strong><a href="/announcements/shared-post-quantum-signatures/">Shared post-quantum signatures.</a></strong> One signature covers all coins of one address in a transaction, so large post-quantum payments stay small.</li>
+  <li><strong><a href="/announcements/falcon-multisig/">Falcon multisig.</a></strong> k-of-n Falcon addresses for ordinary coins, up to 16 keys, relayed with up to 5 signers, counted as post-quantum everywhere.</li>
+  <li><strong><a href="/bonsai/">Bonsai</a></strong>, the third post-quantum address type beside Falcon and SLH-DSA, on the fast testnet only (<a href="/announcements/bonsai-on-the-fast-testnet/">announcement</a>).</li>
+  <li><strong>As <code>ycashd</code>:</strong> the same mempool chain limits and the same HTTP status codes for JSON-RPC errors.</li>
+  <li><strong>Sapling no-deposit</strong> is the new name of Sapling withdraw-only; the rule is unchanged.</li>
+  <li><strong>Clients:</strong> <code>rpcversion</code> is 15 (<code>getblockchaininfo.pqfeatures</code>); no <code>yed_*</code> shape change.</li>
+  <li><strong>The wallet:</strong> the release carries <a href="/yewd/"><code>yewd</code></a> binaries for the first time, signed with <code>koganyd</code>.</li>
+</ul>
+<h2>Fixed in beta7.1</h2>
+<p>A <code>ycashd</code> peer, and every explorer that reads one, could show a beta7 <code>koganyd</code> behind its real height: a few blocks on mainnet, tens of blocks on the fast testnet. beta7.1 again announces each new block to every peer. Relay policy only: no consensus, state format or RPC change.</p>
+<p>In the spirit of a friendly fork, we sent the fix upstream: <a href="https://github.com/zakura-core/zakura/pull/3190" rel="noopener">zakura-core/zakura #3190</a> offers it to the Zakura team, so every Zakura node can tell its peers its real height.</p>
+<h2>What you must do when upgrading</h2>
+<ul>
+  <li><strong>From beta7:</strong> stop <code>koganyd</code>, replace the binary and start it on the same state directory. No resync.</li>
+  <li><strong>From an older release:</strong> follow the beta7 release notes. On the fast testnet a node older than beta7 must upgrade: from block 543,209 nodes disconnect peers below protocol version 270400.</li>
+</ul>
